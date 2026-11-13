@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --watch --minify",
     "build": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --minify",
+    "dist": "npm run build && node scripts/make-dist.mjs",
     "test": "node --test tests/"
   },
   "devDependencies": {

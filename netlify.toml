@@ -1,0 +1,25 @@
+# Netlify configuration — static site, no runtime.
+# `npm run dist` builds the CSS and assembles the only files that should be public.
+
+[build]
+  publish = "dist"
+  command = "npm run dist"
+
+[build.environment]
+  NODE_VERSION = "26"
+
+# Security headers. Keep the CSP in sync with the external origins the page uses:
+# Google Fonts (CSS + font files), YouTube thumbnails, Google Maps and YouTube embeds.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Content-Security-Policy = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.google.com https://www.youtube-nocookie.com; connect-src 'self'; upgrade-insecure-requests"
+
+[[headers]]
+  for = "/assets/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

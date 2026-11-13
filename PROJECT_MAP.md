@@ -20,7 +20,9 @@ Versions verified against the registry/distribution on 2026-11-13, not from memo
 | Styling | Tailwind CSS (**compiled**, not the CDN) | `4.3.5` (`latest`, not deprecated) | CDN build is dev-only; compiled output is 31.6 KB raw / **6.12 KB gzip** |
 | Behaviour | Vanilla JS, IIFE, no globals | ES2020 | 4 KB raw / **1.69 KB gzip**; no framework, no hydration |
 | Build | `@tailwindcss/cli` via `npm run build` | `4.3.5` | Three scripts: `dev` (watch + minify), `build` (minify), `test` |
-| Tests | `node --test` (built-in runner) | Node `26.13.1` | **12 contract tests**, 0 test dependencies |
+| Tests | `node --test` (built-in runner) | Node `26.13.1` | **13 contract tests**, 0 test dependencies |
+| Hosting | Netlify (static CDN, free tier) | — | `dist/` artifact only; TLS via Let's Encrypt, no server runtime |
+| DNS | Genious.ma (registrar DNS kept) | — | apex `A` + `www` `CNAME`; no nameserver migration |
 | Runtime | Node.js | `26.13.1` LTS "Lithium" | Build-time only; the page needs no Node at runtime |
 | npm | — | `11.20.0` | Bundled with Node 26; npm 12.x deliberately deferred |
 | Type | IBM Plex Sans Arabic 400/500/600/700 | Google Fonts, `display=swap` | Professional Arabic face, `preconnect` + system fallback |
@@ -72,10 +74,16 @@ assets/css/site.css        ← build output (minified). Never edited by hand.
 assets/js/main.js          ← 5 behaviours, 4 KB, no dependencies
 assets/img/favicon.svg     ← steering-wheel mark on navy
 assets/img/og-cover.png    ← 1200×630 social card, captured from the live hero (141 KB)
-tests/site.test.mjs        ← 12 contract tests: domain, identity, branch facts, facade, a11y
-package.json               ← 3 scripts, 2 devDependencies, 0 test dependencies
+netlify.toml               ← publish dir, CSP + security headers, image cache
+scripts/make-dist.mjs      ← assembles dist/: index + assets + robots + sitemap
+robots.txt / sitemap.xml   ← single-URL sitemap pointing at the canonical apex
+DEPLOY.md                  ← runbook: build → Netlify → DNS at Genious → verify
+tests/site.test.mjs        ← 13 contract tests: domain, identity, branch facts, facade, a11y, deploy
+package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 PROJECT_MAP.md             ← this file
 ```
+
+`dist/` is gitignored; it is produced by `npm run dist` and is the only thing uploaded.
 
 The domain change (2026-11-13) touched only absolute URLs and copy: `canonical`, `og:url`,
 `og:image`, `twitter:image`, JSON-LD `url`/`image`, and the branch name. Every asset path
@@ -131,6 +139,9 @@ A static page must not ship a logger. Instead:
 | Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
 | Branch exclusivity | grep for the other three branches | **0 hits** |
 | Social card | re-captured from the new hero | 1200×630, **141 KB** |
+| Deploy artifact | `npm run dist` | **8 files, 234 KB** — no `node_modules`, no tests |
+| Production CSP | `dist/` served with the exact `netlify.toml` headers in headless Chrome | **0 violations**; fonts 16 loaded, images 7/7, map + YouTube facade work |
+| DNS posture | `resolve NS/A` on 2026-11-14 | registered, **not delegated yet** (`ENOTFOUND`) — see D-3 |
 
 ---
 
@@ -155,8 +166,8 @@ A static page must not ship a logger. Instead:
 
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
-| D-3 | **user** | DNS for `abderrahimchouran.ma`: no A/NS record yet (`ENOTFOUND`, checked 2026-11-13). Point it at the host and enable HTTPS | DNS resolves and `https://abderrahimchouran.ma/` answers 200 |
-| D-4 | **user** | Upload `index.html` + `assets/` to the domain root. `tests/`, `src/`, `PROJECT_MAP.md`, `package.json` stay in the repo | the live URL serves the page with 0 console errors |
+| D-3 | **user + agent** | DNS at Genious.ma. Domain registered 2026-11-14 but **no NS/A record yet** (`ENOTFOUND`). After the Netlify site exists: `A @ → 75.2.60.5` (or `ALIAS @ → apex-loadbalancer.netlify.com` if offered), `CNAME www → <site>.netlify.app`. Do **not** change nameservers; keep MX/TXT | `dig +short A abderrahimchouran.ma` returns the target |
+| D-4 | **agent** | Deploy `dist/` to Netlify + attach the apex, then enable Force HTTPS. Blocked on a Netlify account/token or the owner's drag-and-drop | live URL serves the page with 0 console errors |
 | C-4 | **user** | Exact registration documents for Nour 1. The page states only the universal three (ID, medical certificate, photos) and says the rest depends on the category and is confirmed by the office — no invented legal list | owner confirms or supplies the official list |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 

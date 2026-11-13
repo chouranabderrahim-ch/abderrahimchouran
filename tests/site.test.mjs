@@ -134,3 +134,18 @@ test("budget: CSS stays under 12 KB gzipped and JS stays dependency-free", () =>
   assert.ok(!/\bimport\s|\brequire\(/.test(js), "runtime dependency introduced");
   assert.ok(!/\bconsole\.log\(/.test(js), "ungated console.log introduced");
 });
+
+test("deployment: Netlify serves dist with security headers, robots and sitemap", () => {
+  const toml = read("netlify.toml");
+  assert.match(toml, /publish\s*=\s*"dist"/);
+  assert.match(toml, /command\s*=\s*"npm run dist"/);
+  assert.match(toml, /Content-Security-Policy/);
+  assert.match(toml, /X-Content-Type-Options/);
+
+  assert.match(read("robots.txt"), /Sitemap: https:\/\/abderrahimchouran\.ma\/sitemap\.xml/);
+  assert.match(read("sitemap.xml"), /<loc>https:\/\/abderrahimchouran\.ma\/<\/loc>/);
+
+  const pkg = JSON.parse(read("package.json"));
+  assert.match(pkg.scripts.dist, /make-dist\.mjs/);
+});
+
