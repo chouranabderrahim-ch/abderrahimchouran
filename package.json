@@ -1,0 +1,14 @@
+{
+  "name": "chouran-abderrahim-landing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing page for Abderrahim Chouran driving school (Nour 1, Tamesna)",
+  "scripts": {
+    "dev": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --watch",
+    "build": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}
