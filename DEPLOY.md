@@ -24,6 +24,36 @@ Either:
 
 The site answers immediately on `https://<site-name>.netlify.app`.
 
+### This project (done 2026-11-14)
+
+| Field | Value |
+|---|---|
+| Netlify account | Abderrahim Chouran `<chouran.abderrahim@gmail.com>`, team `abderrahim-chouran` |
+| Project | `abderrahimchouran` |
+| Project ID | `43a9606a-eb55-4204-b0d6-8db47c81c2ff` |
+| Live URL | <https://abderrahimchouran.netlify.app/> |
+| Custom domain | `abderrahimchouran.ma` (primary) + alias `www.abderrahimchouran.ma` |
+| First deploy | `6af79c3a5ff7e74ce880f00c` |
+
+Redeploy with:
+
+```bash
+npm run dist
+npx netlify-cli deploy --prod --dir=dist --site=43a9606a-eb55-4204-b0d6-8db47c81c2ff
+```
+
+**Access wall.** A newly created Credit-based Free project ships with team SSO on
+(`sso_login: true`), so the public URL answers `401` + a redirect to `app.netlify.com/edge-access`.
+Clear it with a site patch — the account-level toggle is not writable on this plan:
+
+```bash
+npx netlify-cli api updateSite \
+  --data '{"site_id":"<id>","sso_login":false,"sso_login_context":"all"}'
+```
+
+`GET https://<site>.netlify.app/` must then answer `200`. Equivalent UI path:
+*Project configuration → General → Visitor access → Project visibility → Public*.
+
 ## 3. Attach the domain
 
 Netlify → Site configuration → Domain management → **Add a domain** →

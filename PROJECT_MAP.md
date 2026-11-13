@@ -2,9 +2,10 @@
 
 Product: **personal official site** — Abderrahim Chouran, directeur & moniteur de conduite,
 مؤسسة شوران لتعليم السياقة — فرع النور 1 (شوران النور), تامسنا, Morocco.
-Domain: **https://abderrahimchouran.ma/** — DNS not delegated yet (see D-3).
+Domain: **https://abderrahimchouran.ma/** — attached to Netlify, DNS not delegated yet (see D-3).
+Live now: **https://abderrahimchouran.netlify.app/** (HTTP 200, production CSP, 0 console errors).
 Repo: `C:\Users\HP\Documents\Projet par défaut` · branch `main`
-Spec received: 2026-11-13 · v2 (personal domain + registration) built 2026-11-13 · Status: **`SHIPPED (local commit)`**
+Spec received: 2026-11-13 · v2 (personal domain + registration) built 2026-11-13 · Status: **`LIVE on Netlify — apex pending DNS`**
 
 One page. One goal: a WhatsApp message or a phone call. Every section below serves that goal.
 
@@ -133,7 +134,7 @@ A static page must not ship a logger. Instead:
 | Links | `tel:` ×5, `wa.me` ×5 (prefilled), maps ×1, channel ×1 | all correct; `target=_blank` all `rel="noopener"` |
 | A11y basics | skip link, 3 nav landmarks, iframe titles, `aria-expanded`, alt coverage | pass |
 | CSS budget | gzip | **6.12 KB** (target < 10 KB) |
-| Contract tests | `npm test` (node:test) | **12/12 pass**; red first — 4 failing before the edit |
+| Contract tests | `npm test` (node:test) | **13/13 pass**; red first — 4 failing before the edit |
 | Breakpoints | 320 / 390 / 768 / 1024 / 1440, `scrollWidth − clientWidth` | **0 px** at all five |
 | Desktop nav | 5 links vs brand/WhatsApp rects, 768 → 1440 | no overlap, mobile menu stays hidden |
 | Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
@@ -141,7 +142,11 @@ A static page must not ship a logger. Instead:
 | Social card | re-captured from the new hero | 1200×630, **141 KB** |
 | Deploy artifact | `npm run dist` | **8 files, 234 KB** — no `node_modules`, no tests |
 | Production CSP | `dist/` served with the exact `netlify.toml` headers in headless Chrome | **0 violations**; fonts 16 loaded, images 7/7, map + YouTube facade work |
-| DNS posture | `resolve NS/A` on 2026-11-14 | registered, **not delegated yet** (`ENOTFOUND`) — see D-3 |
+| Live deploy | `HEAD https://abderrahimchouran.netlify.app/` on 2026-11-14 | **200**, CSP + `X-Content-Type-Options` + HSTS present, canonical points at the apex |
+| Live page | headless Chrome against the live URL | title/h1/dir/lang OK, fonts loaded, **7/7 images**, map + 6-section nav OK, WhatsApp prefilled, YouTube facade swaps to `youtube-nocookie`, `year=2026` |
+| CSP on the live page | `Log.entryAdded` source `security` | **0 violations from our document**; the only 2 come from `about:srcdoc`, i.e. Netlify's mandatory injected badge iframe (its 35 KB HUD cannot be removed on Free: `422 Removing the Netlify badge is not available on this plan`) |
+| Access wall | `sso_login` on the project | was `true` → `401`; cleared by `PATCH /sites/{id} {"sso_login":false,"sso_login_context":"all"}`, account-level toggle returns `422 Account is not eligible to update global access controls` |
+| DNS posture | `resolve NS/SOA/A` on 2026-11-14 (`cloudflare-dns.com`) | **NXDOMAIN** — the zone is not delegated at all yet; Genious must publish its nameservers first — see D-3 |
 
 ---
 
@@ -166,8 +171,8 @@ A static page must not ship a logger. Instead:
 
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
-| D-3 | **user + agent** | DNS at Genious.ma. Domain registered 2026-11-14 but **no NS/A record yet** (`ENOTFOUND`). After the Netlify site exists: `A @ → 75.2.60.5` (or `ALIAS @ → apex-loadbalancer.netlify.com` if offered), `CNAME www → <site>.netlify.app`. Do **not** change nameservers; keep MX/TXT | `dig +short A abderrahimchouran.ma` returns the target |
-| D-4 | **agent** | Deploy `dist/` to Netlify + attach the apex, then enable Force HTTPS. Blocked on a Netlify account/token or the owner's drag-and-drop | live URL serves the page with 0 console errors |
+| D-3 | **user + agent** | DNS at Genious.ma. The domain answers **NXDOMAIN** even for `NS`/`SOA`: the zone is registered but **not delegated** (no nameservers published or not yet active). Once Genious shows the domain as active with its nameservers, add in the DNS zone: `A @ → 75.2.60.5` and `CNAME www → abderrahimchouran.netlify.app`, TTL 3600. Do **not** change nameservers, keep MX/TXT | `dig +short NS abderrahimchouran.ma` answers, then `A` returns `75.2.60.5` |
+| ~~D-4~~ | **agent** | Deploy `dist/` to Netlify + attach the apex | **Closed 2026-11-14**: site `abderrahimchouran` (ID `43a9606a-eb55-4204-b0d6-8db47c81c2ff`), deploy `6af79c3a…`, live, `custom_domain` + `www` alias attached |
 | C-4 | **user** | Exact registration documents for Nour 1. The page states only the universal three (ID, medical certificate, photos) and says the rest depends on the category and is confirmed by the office — no invented legal list | owner confirms or supplies the official list |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 
