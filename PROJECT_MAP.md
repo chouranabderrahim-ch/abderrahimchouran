@@ -122,6 +122,7 @@ A static page must not ship a logger. Instead:
 | ~~P0-2~~ | Git identity empty → no initial commit | Set 2026-11-13: `Abderrahim Chouran <chouran.abderrahim@gmail.com>`; initial commit created |
 | ~~C-3a~~ | Address detail | Official branch address + coordinates taken from `chouran.ma`: إقامة النور 1، المجموعة 02، العمارة 14، أمام محطة الحافلات، تامسنا 12200 · `33.8458269, -6.9393279` · place link `maps.app.goo.gl/d8rHAcD6EXzsVrkW8` |
 | ~~C-2~~ | Deployment target | Fixed by the owner: `https://chouran.ma/abderrahim/`. `canonical`, `og:url`, `og:image`, `twitter:image` and JSON-LD `url`/`image` are absolute and point there. Verified working when served from a subfolder |
+| ~~C-1~~ | Real photograph of the instructor | Supplied by the owner 2026-11-13. Converted to `assets/img/portrait.webp` (256×256, **7.7 KB**) and used as the hero avatar at 96 px; `og-cover.png` regenerated from the live hero so the social card shows the same photo |
 | ~~P1-3~~* | Git `2.56.0.4` vs upstream `2.56.1` | Deferred by design (patch-only, winget manifest lag), not blocking |
 | ~~P2-5~~ | Stale `PATH` in the agent shell | Resolved by refreshing from the machine hive per call |
 
@@ -131,7 +132,6 @@ A static page must not ship a logger. Instead:
 
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
-| C-1 | **user** | Real photograph of the instructor (currently an `ع ش` monogram — no stock photo of a stranger was used) | drop the file in `assets/img/` and replace the monogram block |
 | D-2 | **user** | Upload to `chouran.ma/abderrahim/`: only `index.html` + `assets/` are needed (the WordPress root stays untouched). `package.json`, `src/`, `PROJECT_MAP.md` stay in the repo | files uploaded and the URL answers 200 |
 | C-3 | **user** | Optional: surface the group-level claims published on `chouran.ma` («95 % نسبة النجاح»، «منذ 1997»، جهاز محاكاة السياقة) | user confirms which apply to this branch |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
