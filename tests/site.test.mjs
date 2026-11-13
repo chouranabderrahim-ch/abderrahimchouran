@@ -1,0 +1,136 @@
+/* Contract tests for the single-page site. No dependencies: node --test. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(join(root, p), "utf8");
+
+const html = read("index.html");
+const js = read("assets/js/main.js");
+const css = read("assets/css/site.css");
+
+const DOMAIN = "https://abderrahimchouran.ma/";
+const ld = JSON.parse(
+  html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
+);
+const meta = (key) => {
+  const m = html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`));
+  return m ? m[1] : null;
+};
+const section = (id) => {
+  const start = html.indexOf(`id="${id}"`);
+  assert.notEqual(start, -1, `section #${id} is missing`);
+  return html.slice(start, html.indexOf("</section>", start));
+};
+
+test("domain: canonical, og:url and JSON-LD all point at the official personal domain", () => {
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
+  assert.equal(canonical, DOMAIN);
+  assert.equal(meta("og:url"), DOMAIN);
+  assert.equal(ld.url, DOMAIN);
+  assert.equal(ld["@type"], "DrivingSchool");
+});
+
+test("domain: social images are absolute and live on the same domain", () => {
+  for (const key of ["og:image", "twitter:image"]) {
+    const value = meta(key);
+    assert.ok(value.startsWith(DOMAIN), `${key} must be absolute on ${DOMAIN}`);
+    assert.match(value, /og-cover\.png$/);
+  }
+  assert.equal(ld.image, meta("og:image"));
+});
+
+test("no leftovers from the old hosting path or the group branches", () => {
+  assert.ok(!html.includes("chouran.ma/abderrahim"), "old canonical path still present");
+  for (const branch of ["شوران النجاح", "النجاح — تامسنا", "الأطلس", "المغرب العربي", "الشيخ الظاوي", "تمارة"]) {
+    assert.ok(!html.includes(branch), `other branch leaked: ${branch}`);
+  }
+});
+
+test("identity: the director/monitor role is stated in Arabic and French", () => {
+  assert.match(html, /<h1[^>]*>[\s\S]*?عبد الرحيم شوران/);
+  assert.ok(html.includes("مدير ومدرّب تعليم السياقة"));
+  assert.ok(html.includes("Directeur &amp; Moniteur de conduite"));
+  assert.match(meta("description"), /مدير/);
+});
+
+test("registration: a dedicated section explains the steps for Nour 1", () => {
+  const reg = section("inscription");
+  assert.ok(reg.includes("الأصناف"), "categories missing");
+  for (const cat of [">A<", ">B<", ">C<", ">EC<"]) assert.ok(reg.includes(cat), `category ${cat} missing`);
+  const steps = reg.match(/<li class="flex gap-4">/g) || [];
+  assert.ok(steps.length >= 4, `expected 4 registration steps, found ${steps.length}`);
+  assert.ok(reg.includes("wa.me/212661539712"), "registration WhatsApp CTA missing");
+  assert.ok(reg.includes("الشهادة الطبية"), "documents hint missing");
+});
+
+test("branch facts: full address, two phone numbers, verified coordinates", () => {
+  assert.ok(html.includes("الشقة رقم 01"), "apartment number missing");
+  assert.ok(html.includes("إقامة النور 1"));
+  assert.ok(html.includes("تامسنا 12200"));
+  assert.equal(ld.address.streetAddress.includes("الشقة رقم 01"), true);
+  assert.equal(ld.address.postalCode, "12200");
+  assert.equal(ld.telephone, "+212661539712");
+  assert.equal(ld.geo.latitude, 33.8458269);
+  assert.equal(ld.geo.longitude, -6.9393279);
+  assert.ok(html.includes("tel:+212537480404"));
+  assert.ok(html.includes("tel:+212661539712"));
+});
+
+test("published branch statistics are quoted with their source and period", () => {
+  const reg = section("inscription");
+  assert.ok(reg.includes("85.78"), "theory first-attempt rate missing");
+  assert.ok(reg.includes("82.38"), "practical first-attempt rate missing");
+  assert.ok(html.includes("NARSA"));
+  assert.ok(html.includes("2022"));
+  assert.ok(html.includes("2025"));
+});
+
+test("navigation: every section is reachable on desktop, mobile and footer", () => {
+  for (const id of ["about", "videos", "formation", "inscription", "contact"]) {
+    const count = (html.match(new RegExp(`href="#${id}"`, "g")) || []).length;
+    assert.ok(count >= 3, `#${id} has only ${count} entry points`);
+  }
+  const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+  for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
+    assert.ok(ids.has(target), `dangling anchor #${target}`);
+  }
+});
+
+test("video facade: six lessons, zero YouTube iframes before a click", () => {
+  const buttons = html.match(/data-video="/g) || [];
+  assert.equal(buttons.length, 6);
+  assert.equal((html.match(/data-video-title="/g) || []).length, 6);
+  assert.equal((html.match(/<iframe/g) || []).length, 1, "only the map may ship an iframe");
+  assert.ok(html.includes("google.com/maps"));
+  assert.ok(js.includes("youtube-nocookie.com/embed/"));
+});
+
+test("SEO/schema: founder, map, channel and Arabic name are declared", () => {
+  assert.equal(ld.founder.name, "عبد الرحيم شوران");
+  assert.match(ld.founder.jobTitle, /مدير/);
+  assert.ok(ld.sameAs.some((url) => url.includes("youtube.com/@ChouranAbderrahim")));
+  assert.ok(ld.hasMap.includes("maps.app.goo.gl"));
+  assert.ok(ld.address.addressCountry === "MA");
+});
+
+test("accessibility and hygiene: RTL, one H1, skip link, no placeholders", () => {
+  assert.ok(html.includes('<html lang="ar" dir="rtl">'));
+  assert.equal((html.match(/<h1/g) || []).length, 1);
+  assert.ok(html.includes("تجاوز إلى المحتوى"));
+  assert.match(html, /<iframe[^>]+title="/);
+  assert.ok(!/lorem ipsum|TODO|FIXME|placeholder/i.test(html), "placeholder token found");
+  for (const tag of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {
+    assert.match(tag, /rel="noopener"/);
+  }
+});
+
+test("budget: CSS stays under 12 KB gzipped and JS stays dependency-free", () => {
+  assert.ok(gzipSync(Buffer.from(css), { level: 9 }).length < 12 * 1024);
+  assert.ok(!/\bimport\s|\brequire\(/.test(js), "runtime dependency introduced");
+  assert.ok(!/\bconsole\.log\(/.test(js), "ungated console.log introduced");
+});

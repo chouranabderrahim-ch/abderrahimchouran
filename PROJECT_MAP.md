@@ -1,9 +1,10 @@
 # PROJECT_MAP
 
-Product: **landing page** — Abderrahim Chouran, driving instructor & director,
-مؤسسة تعليم السياقة عبد الرحيم شوران, النور 1, تامسنا, Morocco.
+Product: **personal official site** — Abderrahim Chouran, directeur & moniteur de conduite,
+مؤسسة شوران لتعليم السياقة — فرع النور 1 (شوران النور), تامسنا, Morocco.
+Domain: **https://abderrahimchouran.ma/** — DNS not delegated yet (see D-3).
 Repo: `C:\Users\HP\Documents\Projet par défaut` · branch `main`
-Spec received: 2026-11-13 · Build completed: 2026-11-13 · Status: **`SHIPPED (local commit)`**
+Spec received: 2026-11-13 · v2 (personal domain + registration) built 2026-11-13 · Status: **`SHIPPED (local commit)`**
 
 One page. One goal: a WhatsApp message or a phone call. Every section below serves that goal.
 
@@ -16,9 +17,10 @@ Versions verified against the registry/distribution on 2026-11-13, not from memo
 | Layer | Choice | Version | Why |
 |---|---|---|---|
 | Markup | HTML5, single document, `lang="ar"` `dir="rtl"` | — | One page, no routing, no template engine |
-| Styling | Tailwind CSS (**compiled**, not the CDN) | `4.3.5` (`latest`, not deprecated) | CDN build is dev-only; compiled output is 30.7 KB raw / **5.99 KB gzip** |
+| Styling | Tailwind CSS (**compiled**, not the CDN) | `4.3.5` (`latest`, not deprecated) | CDN build is dev-only; compiled output is 31.6 KB raw / **6.12 KB gzip** |
 | Behaviour | Vanilla JS, IIFE, no globals | ES2020 | 4 KB raw / **1.69 KB gzip**; no framework, no hydration |
-| Build | `@tailwindcss/cli` via `npm run build` | `4.3.5` | Two scripts only: `dev` (watch), `build` (minify) |
+| Build | `@tailwindcss/cli` via `npm run build` | `4.3.5` | Three scripts: `dev` (watch + minify), `build` (minify), `test` |
+| Tests | `node --test` (built-in runner) | Node `26.13.1` | **12 contract tests**, 0 test dependencies |
 | Runtime | Node.js | `26.13.1` LTS "Lithium" | Build-time only; the page needs no Node at runtime |
 | npm | — | `11.20.0` | Bundled with Node 26; npm 12.x deliberately deferred |
 | Type | IBM Plex Sans Arabic 400/500/600/700 | Google Fonts, `display=swap` | Professional Arabic face, `preconnect` + system fallback |
@@ -37,17 +39,19 @@ amber `#f59e0b` / `#b45309`, WhatsApp green `#25d366` (functional only, never de
 ```
 Visitor (mostly mobile, from Google Maps / WhatsApp / Instagram)
   │
-  ├─ 1. Hero ─────── who? → H1 + role + location badge + one primary CTA (WhatsApp)
+  ├─ 1. Hero ─────── who? → name + "مدير ومدرّب تعليم السياقة" + branch badge + one CTA (WhatsApp)
   │                  trust: "أكثر من 70 ألفاً" (real subscriber count), notary-free claims
-  ├─ 2. About ────── can I trust him? → background + 3-step method + 4 traits
+  ├─ 2. About ────── can I trust him? → role at Nour 1 + 3-step method + 4 traits
   ├─ 3. Videos ───── do I understand his teaching? → 6 real lessons, played in place
   ├─ 4. Formation ── what exactly will I learn? → theory → practice → parking → defensive
-  └─ 5. Contact ──── act now → WhatsApp, mobile tel, landline tel, address, map
+  ├─ 5. Registration → how do I enrol? → 4 steps, categories A/B/C/EC, documents, branch stats
+  └─ 6. Contact ──── act now → WhatsApp, mobile tel, landline tel, address, map
        │
-       └─► OUTCOME: wa.me opened with a prefilled Arabic message, or a phone call.
+       └─► OUTCOME: wa.me opened with a prefilled Arabic message (generic or "I want to enrol
+           at Nour 1"), or a phone call.
 
 Exit paths kept alive at every scroll depth: sticky header CTA, hero CTA,
-contact CTAs. No form: a form needs a backend, a backend is out of scope.
+registration CTA, contact CTAs. No form: a form needs a backend, a backend is out of scope.
 ```
 
 Order is the visitor's question order, not the school's service order.
@@ -59,18 +63,23 @@ blog, language switcher, dark mode, newsletter, booking calendar.
 ## [ARCHITECTURE]
 
 ```
-index.html                 ← the whole page: 5 sections, semantic landmarks (42.6 KB raw / 8.1 KB gzip)
-src/input.css              ← @theme tokens + 3 component classes; the only file you design in
+index.html                 ← the whole page: 6 sections, semantic landmarks (51.6 KB raw / 9.93 KB gzip)
+src/input.css              ← @theme tokens + component classes; the only file you design in
 assets/css/site.css        ← build output (minified). Never edited by hand.
                              `npm run dev` and `npm run build` both pass `--minify`, so the
                              watcher can never overwrite the tracked file with a bigger,
                              unminified build (this actually happened once and was fixed).
 assets/js/main.js          ← 5 behaviours, 4 KB, no dependencies
 assets/img/favicon.svg     ← steering-wheel mark on navy
-assets/img/og-cover.png    ← 1200×630 social card, captured from the live hero (136 KB)
-package.json               ← 2 scripts, 2 devDependencies
+assets/img/og-cover.png    ← 1200×630 social card, captured from the live hero (141 KB)
+tests/site.test.mjs        ← 12 contract tests: domain, identity, branch facts, facade, a11y
+package.json               ← 3 scripts, 2 devDependencies, 0 test dependencies
 PROJECT_MAP.md             ← this file
 ```
+
+The domain change (2026-11-13) touched only absolute URLs and copy: `canonical`, `og:url`,
+`og:image`, `twitter:image`, JSON-LD `url`/`image`, and the branch name. Every asset path
+stayed relative, so the site still runs at `/` locally and from any subfolder.
 
 Rules actually applied:
 
@@ -81,8 +90,12 @@ Rules actually applied:
    No `left/right` overrides, no `rtl:` patch classes.
 4. **Progressive enhancement.** Every WhatsApp link works without JS (`wa.me/<number>`);
    JS only appends the prefilled message. The page renders fully with JS disabled.
-5. **Performance is structural, not a plugin.** Zero JS libraries; CSS 6 KB gzip;
+5. **Performance is structural, not a plugin.** Zero JS libraries; CSS 6.12 KB gzip;
    below-the-fold images `loading="lazy"`; YouTube is a **facade** — 0 iframes until click.
+6. **Identity changes are guarded by tests, not by memory.** `npm test` asserts the domain,
+   the branch name, the A/B/C/EC categories, the address, the two phone numbers and the
+   absence of the other three branches. A future edit that regresses any of these fails
+   before it ships. Legal/registration facts live in the map as owner-confirmable items.
 
 ### Logging (protocol 4, scaled honestly)
 
@@ -101,17 +114,23 @@ A static page must not ship a logger. Instead:
 | No console/network errors | CDP `console` + `pageerror` + `requestfailed` during load | **0 errors, 0 failed requests** |
 | RTL + language | `document.documentElement.lang/dir` | `ar` / `rtl` |
 | Mobile overflow | 390×844 → `scrollWidth − clientWidth` | **0 px** |
-| CTA above the fold | 360×740, hero CTA `getBoundingClientRect().bottom` | **533 px** (viewport 740) |
+| CTA above the fold | 360×740, hero CTA `getBoundingClientRect().bottom` | **502 px** (viewport 740) |
 | CTA tap target | same | **48 px** ≥ 44 |
 | Small targets | every `a`/`button` at 390 px | **0** below 26 px |
 | YouTube facade | count before/after click | **0 → 1** iframe, `youtube-nocookie`, correct `src`, title, caption |
 | Video ids | 8 candidates via `youtube.com/oembed` | **HTTP 200**, author = `Chouran Abderrahim` |
 | Filters | `grep lorem\|TODO\|FIXME\|placeholder` | **0 hits** |
 | Contrast | computed styles, WCAG AA on every text node | **0 failures** (300 nodes scanned) |
-| Headings | DOM order | 1 × H1, 4 × H2, 4 × H3 |
-| Links | `tel:` ×2, `wa.me` ×4 (prefilled), maps ×1, channel ×1 | all correct; 6 × `target=_blank` all `rel="noopener"` |
+| Headings | DOM order | 1 × H1, 5 × H2, 4 × H3 |
+| Links | `tel:` ×5, `wa.me` ×5 (prefilled), maps ×1, channel ×1 | all correct; `target=_blank` all `rel="noopener"` |
 | A11y basics | skip link, 3 nav landmarks, iframe titles, `aria-expanded`, alt coverage | pass |
-| CSS budget | gzip | **5.99 KB** (target < 10 KB) |
+| CSS budget | gzip | **6.12 KB** (target < 10 KB) |
+| Contract tests | `npm test` (node:test) | **12/12 pass**; red first — 4 failing before the edit |
+| Breakpoints | 320 / 390 / 768 / 1024 / 1440, `scrollWidth − clientWidth` | **0 px** at all five |
+| Desktop nav | 5 links vs brand/WhatsApp rects, 768 → 1440 | no overlap, mobile menu stays hidden |
+| Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
+| Branch exclusivity | grep for the other three branches | **0 hits** |
+| Social card | re-captured from the new hero | 1200×630, **141 KB** |
 
 ---
 
@@ -124,8 +143,9 @@ A static page must not ship a logger. Instead:
 | ~~P0-1~~ | Product specification absent | Received 2026-11-13; flow + scope frozen above |
 | ~~P0-2~~ | Git identity empty → no initial commit | Set 2026-11-13: `Abderrahim Chouran <chouran.abderrahim@gmail.com>`; initial commit created |
 | ~~C-3a~~ | Address detail | Official branch address + coordinates taken from `chouran.ma`: إقامة النور 1، المجموعة 02، العمارة 14، أمام محطة الحافلات، تامسنا 12200 · `33.8458269, -6.9393279` · place link `maps.app.goo.gl/d8rHAcD6EXzsVrkW8` |
-| ~~C-2~~ | Deployment target | Fixed by the owner: `https://chouran.ma/abderrahim/`. `canonical`, `og:url`, `og:image`, `twitter:image` and JSON-LD `url`/`image` are absolute and point there. Verified working when served from a subfolder |
+| ~~C-2~~ | Deployment target | Superseded 2026-11-13 by the owner's own domain, `https://abderrahimchouran.ma/`. All absolute metadata moved there; page verified at a domain root |
 | ~~C-1~~ | Real photograph of the instructor | Supplied by the owner 2026-11-13. Converted to `assets/img/portrait.webp` (256×256, **7.7 KB**) and used as the hero avatar at 96 px; `og-cover.png` regenerated from the live hero so the social card shows the same photo |
+| ~~C-3~~ | Optional group claims | Closed by the branch page itself: **85.78 %** theory and **82.38 %** practical success on the first attempt, 2022–2025. Shown in `#inscription` with the period, the NARSA-matched source and the 2026-10-25 update date. «منذ 1997» and «جهاز محاكاة» were not reused: published for the group, not verified for Nour 1 |
 | ~~P1-3~~* | Git `2.56.0.4` vs upstream `2.56.1` | Deferred by design (patch-only, winget manifest lag), not blocking |
 | ~~P2-5~~ | Stale `PATH` in the agent shell | Resolved by refreshing from the machine hive per call |
 
@@ -135,10 +155,12 @@ A static page must not ship a logger. Instead:
 
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
-| D-2 | **user** | Upload to `chouran.ma/abderrahim/`: only `index.html` + `assets/` are needed (the WordPress root stays untouched). `package.json`, `src/`, `PROJECT_MAP.md` stay in the repo | files uploaded and the URL answers 200 |
-| C-3 | **user** | Optional: surface the group-level claims published on `chouran.ma` («95 % نسبة النجاح»، «منذ 1997»، جهاز محاكاة السياقة) | user confirms which apply to this branch |
+| D-3 | **user** | DNS for `abderrahimchouran.ma`: no A/NS record yet (`ENOTFOUND`, checked 2026-11-13). Point it at the host and enable HTTPS | DNS resolves and `https://abderrahimchouran.ma/` answers 200 |
+| D-4 | **user** | Upload `index.html` + `assets/` to the domain root. `tests/`, `src/`, `PROJECT_MAP.md`, `package.json` stay in the repo | the live URL serves the page with 0 console errors |
+| C-4 | **user** | Exact registration documents for Nour 1. The page states only the universal three (ID, medical certificate, photos) and says the rest depends on the category and is confirmed by the office — no invented legal list | owner confirms or supplies the official list |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 
 Content decisions made without asking (all reversible, one edit each):
-no success-rate figures, no testimonials, no pricing, no fake photo, Arabic only,
+no testimonials, no pricing, no fake photo, Arabic only; success rates only where the branch
+publishes them (2022–2025, NARSA-matched records), never invented.
 WhatsApp number `0661539712` → `+212661539712`, landline `0537480404` → `+212537480404`.

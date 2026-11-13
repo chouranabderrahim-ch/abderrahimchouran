@@ -5,7 +5,8 @@
   "description": "Landing page for Abderrahim Chouran driving school (Nour 1, Tamesna)",
   "scripts": {
     "dev": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --watch --minify",
-    "build": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --minify"
+    "build": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --minify",
+    "test": "node --test tests/"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.5",
