@@ -4,7 +4,7 @@
   "private": true,
   "description": "Landing page for Abderrahim Chouran driving school (Nour 1, Tamesna)",
   "scripts": {
-    "dev": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --watch",
+    "dev": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --watch --minify",
     "build": "tailwindcss -i ./src/input.css -o ./assets/css/site.css --minify"
   },
   "devDependencies": {

@@ -62,6 +62,9 @@ blog, language switcher, dark mode, newsletter, booking calendar.
 index.html                 ← the whole page: 5 sections, semantic landmarks (42.6 KB raw / 8.1 KB gzip)
 src/input.css              ← @theme tokens + 3 component classes; the only file you design in
 assets/css/site.css        ← build output (minified). Never edited by hand.
+                             `npm run dev` and `npm run build` both pass `--minify`, so the
+                             watcher can never overwrite the tracked file with a bigger,
+                             unminified build (this actually happened once and was fixed).
 assets/js/main.js          ← 5 behaviours, 4 KB, no dependencies
 assets/img/favicon.svg     ← steering-wheel mark on navy
 assets/img/og-cover.png    ← 1200×630 social card, captured from the live hero (136 KB)
