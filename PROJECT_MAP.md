@@ -120,6 +120,7 @@ A static page must not ship a logger. Instead:
 |---|---|---|
 | ~~P0-1~~ | Product specification absent | Received 2026-11-13; flow + scope frozen above |
 | ~~P0-2~~ | Git identity empty → no initial commit | Set 2026-11-13: `Abderrahim Chouran <chouran.abderrahim@gmail.com>`; initial commit created |
+| ~~C-3a~~ | Address detail | Official branch address + coordinates taken from `chouran.ma`: إقامة النور 1، المجموعة 02، العمارة 14، أمام محطة الحافلات، تامسنا 12200 · `33.8458269, -6.9393279` · place link `maps.app.goo.gl/d8rHAcD6EXzsVrkW8` |
 | ~~P1-3~~* | Git `2.56.0.4` vs upstream `2.56.1` | Deferred by design (patch-only, winget manifest lag), not blocking |
 | ~~P2-5~~ | Stale `PATH` in the agent shell | Resolved by refreshing from the machine hive per call |
 
@@ -130,8 +131,8 @@ A static page must not ship a logger. Instead:
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
 | C-1 | **user** | Real photograph of the instructor (currently an `ع ش` monogram — no stock photo of a stranger was used) | drop the file in `assets/img/` and replace the monogram block |
-| C-2 | **user** | Hosting + domain (paths are relative, so GitHub Pages / Netlify / any static host works as-is) | a target is chosen |
-| C-3 | **user** | Optional: add «المجموعة 02، العمارة 14» to the address, and the group-level «95 % / منذ 1997» claims | user confirms they apply to this branch |
+| C-2 | **user** | Hosting target. Note: `chouran.ma` is already the group's live WordPress site, so this page belongs on a subdomain or a subfolder — not the domain root | a target is chosen |
+| C-3 | **user** | Optional: surface the group-level claims published on `chouran.ma` («95 % نسبة النجاح»، «منذ 1997»، جهاز محاكاة السياقة) | user confirms which apply to this branch |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 
 Content decisions made without asking (all reversible, one edit each):
