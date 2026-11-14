@@ -21,7 +21,7 @@ Versions verified against the registry/distribution on 2026-11-13, not from memo
 | Styling | Tailwind CSS (**compiled**, not the CDN) | `4.3.5` (`latest`, not deprecated) | CDN build is dev-only; compiled output is 31.6 KB raw / **6.12 KB gzip** |
 | Behaviour | Vanilla JS, IIFE, no globals | ES2020 | 4 KB raw / **1.69 KB gzip**; no framework, no hydration |
 | Build | `@tailwindcss/cli` via `npm run build` | `4.3.5` | Three scripts: `dev` (watch + minify), `build` (minify), `test` |
-| Tests | `node --test` (built-in runner) | Node `26.13.1` | **13 contract tests**, 0 test dependencies |
+| Tests | `node --test` (built-in runner) | Node `26.13.1` | **14 contract tests**, 0 test dependencies |
 | Hosting | Netlify (static CDN, free tier) | — | `dist/` artifact only; TLS via Let's Encrypt, `force_ssl` on, no server runtime |
 | DNS | Genious.ma (`ns1..ns4.geniousdns.com`) | — | apex `A 75.2.60.5` + `www` `CNAME`; nameservers never moved |
 | Runtime | Node.js | `26.13.1` LTS "Lithium" | Build-time only; the page needs no Node at runtime |
@@ -47,7 +47,8 @@ Visitor (mostly mobile, from Google Maps / WhatsApp / Instagram)
   ├─ 2. About ────── can I trust him? → role at Nour 1 + 3-step method + 4 traits
   ├─ 3. Videos ───── do I understand his teaching? → 6 real lessons, played in place
   ├─ 4. Formation ── what exactly will I learn? → theory → practice → parking → defensive
-  ├─ 5. Registration → how do I enrol? → 4 steps, categories A/B/C/EC, documents, branch stats
+  ├─ 5. Registration → how do I enrol? → 5 official steps, 4 category cards (A/B/C/EC)
+  │                     each with age, hours, theory exam and the literal NARSA dossier
   └─ 6. Contact ──── act now → WhatsApp, mobile tel, landline tel, address, map
        │
        └─► OUTCOME: wa.me opened with a prefilled Arabic message (generic or "I want to enrol
@@ -80,7 +81,7 @@ netlify.toml               ← build only: publish dir, command, Node version
 scripts/make-dist.mjs      ← assembles dist/: index + assets + robots + sitemap + _headers
 robots.txt / sitemap.xml   ← single-URL sitemap pointing at the canonical apex
 DEPLOY.md                  ← runbook: build → Netlify → DNS at Genious → TLS → verify
-tests/site.test.mjs        ← 13 contract tests: domain, identity, branch facts, facade, a11y, deploy
+tests/site.test.mjs        ← 14 contract tests: domain, identity, categories, facade, a11y, deploy
 package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 PROJECT_MAP.md             ← this file
@@ -152,6 +153,12 @@ A static page must not ship a logger. Instead:
 | TLS | `tls.connect` on 2026-11-14 | Let's Encrypt `CN=abderrahimchouran.ma`, SAN `+ www`, TLS 1.3, valid 2026-11-13 → 2027-02-11, auto-renew |
 | HTTPS enforcement | `curl -I http://…` on both hosts | `301` → `https://…`; `https://www` → `301` → `https://abderrahimchouran.ma/` |
 | Header delivery | every response | served from `dist/_headers`; `/_headers` itself answers `404` |
+| Category content | live HTML on 2026-11-14 | 4 cards (`#cat-a/b/c/ec`), each with age, hours, theory exam and 6–7 dossier items; ages 18/18/21/21, exams 38/46 and 32/40, sourced to `khadamatnarsa.ma` |
+| Category layout | headless Chrome at 390 and 1280 px | 0 px horizontal overflow with all dossiers closed **and** open; cards stack on mobile, 2-up on desktop |
+| Page weight | `dist/index.html` after the 4 cards | 67.4 KB raw / **11.95 KB gzip** (Brotli 9.2 KB), CSS unchanged at 6.16 KB gzip |
+| Netlify badge — SEO | live DOM probe | the injected iframe adds **no text to the document** (`mentionsNetlify: false`), no heading, no link; the badge cannot influence indexing |
+| Netlify badge — runtime | 3 alternating runs, cache cleared | +2 requests and **+22 KB** transfer (286 → 308 KB), 110 ms script; LCP/CLS medians overlap run-to-run noise (LCP 400 ms vs 1436 ms across samples), i.e. **no measurable rendering penalty** |
+| Netlify badge — interaction | `elementFromPoint` inside the fixed 216×92 box | returns the page element underneath, not the iframe: the badge does not intercept clicks |
 
 ---
 
@@ -167,6 +174,7 @@ A static page must not ship a logger. Instead:
 | ~~C-2~~ | Deployment target | Superseded 2026-11-13 by the owner's own domain, `https://abderrahimchouran.ma/`. All absolute metadata moved there; page verified at a domain root |
 | ~~C-1~~ | Real photograph of the instructor | Supplied by the owner 2026-11-13. Converted to `assets/img/portrait.webp` (256×256, **7.7 KB**) and used as the hero avatar at 96 px; `og-cover.png` regenerated from the live hero so the social card shows the same photo |
 | ~~C-3~~ | Optional group claims | Closed by the branch page itself: **85.78 %** theory and **82.38 %** practical success on the first attempt, 2022–2025. Shown in `#inscription` with the period, the NARSA-matched source and the 2026-10-25 update date. «منذ 1997» and «جهاز محاكاة» were not reused: published for the group, not verified for Nour 1 |
+| ~~C-4~~ | Exact registration documents | Closed 2026-11-14 from the official NARSA services: 6 dossier items for A/B, 7 for C/EC (the 7th is the current licence copy), plus the two special cases. Ages, hours and exam thresholds are NARSA's; each card carries a prefilled WhatsApp message. The page cites `khadamatnarsa.ma` instead of paraphrasing |
 | ~~P1-3~~* | Git `2.56.0.4` vs upstream `2.56.1` | Deferred by design (patch-only, winget manifest lag), not blocking |
 | ~~P2-5~~ | Stale `PATH` in the agent shell | Resolved by refreshing from the machine hive per call |
 | ~~D-3~~ | DNS at Genious.ma | Zone delegated to `ns1..ns4.geniousdns.com`; `A @ → 75.2.60.5`, `CNAME www → abderrahimchouran.netlify.app`; same answer from Cloudflare, Google and the ISP resolver (2026-11-14) |
@@ -178,7 +186,7 @@ A static page must not ship a logger. Instead:
 
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
-| C-4 | **user** | Exact registration documents for Nour 1. The page states only the universal three (ID, medical certificate, photos) and says the rest depends on the category and is confirmed by the office — no invented legal list | owner confirms or supplies the official list |
+| D-5 | **user** | Google Search Console: the domain cannot be verified without the owner's Google account. Two paths are ready — (a) **Domain property** + `TXT` at Genious `@` = `google-site-verification=…`, no deploy needed; (b) **URL-prefix property** + the `google….html` file, which `npm run dist` now copies to `dist/` automatically | GSC shows «Ownership verified» and the sitemap is submitted |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 
 Content decisions made without asking (all reversible, one edit each):

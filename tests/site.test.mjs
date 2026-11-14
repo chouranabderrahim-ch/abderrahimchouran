@@ -135,6 +135,44 @@ test("budget: CSS stays under 12 KB gzipped and JS stays dependency-free", () =>
   assert.ok(!/\bconsole\.log\(/.test(js), "ungated console.log introduced");
 });
 
+test("categories: A/B/C/EC carry the official NARSA age, hours, exam and dossier", () => {
+  const enrolment = section("inscription");
+
+  for (const id of ["cat-a", "cat-b", "cat-c", "cat-ec"]) {
+    assert.ok(enrolment.includes(`id="${id}"`), `missing category card #${id}`);
+  }
+
+  // minimum ages: A and B 18, C and EC 21
+  assert.match(enrolment, /18 سنة/);
+  assert.match(enrolment, /21 سنة/);
+
+  // theory exam: 46 questions / 38 for A, C, EC — 40 / 32 for B
+  assert.match(enrolment, /38\s*\/\s*46/);
+  assert.match(enrolment, /32\s*\/\s*40/);
+
+  // official vehicle definitions
+  assert.match(enrolment, /125 سم³/);
+  assert.match(enrolment, /3[.,]5 طن|3500 كغ/);
+  assert.match(enrolment, /750 كغ/);
+
+  // dossier items NARSA requires, written out instead of "ask the office"
+  assert.match(enrolment, /شهادة طبية/);
+  assert.match(enrolment, /3 أشهر/);
+  assert.match(enrolment, /35\s*[×x]\s*45/);
+  assert.match(enrolment, /نسخة من الرخصة/);
+  assert.match(enrolment, /شهادة نهاية التكوين/);
+
+  // one prefilled WhatsApp entry per category
+  assert.ok((enrolment.match(/data-wa-text="[^"]*لصنف/g) || []).length >= 4);
+
+  // native disclosure widgets, no JS dependency
+  assert.ok((enrolment.match(/<details/g) || []).length >= 4);
+  assert.ok((enrolment.match(/<summary/g) || []).length >= 4);
+
+  // claim is sourced, not invented
+  assert.match(enrolment, /khadamatnarsa\.ma/);
+});
+
 test("deployment: _headers ships the security policy, robots and sitemap", () => {
   const toml = read("netlify.toml");
   assert.match(toml, /publish\s*=\s*"dist"/);
@@ -151,6 +189,7 @@ test("deployment: _headers ships the security policy, robots and sitemap", () =>
   assert.match(headers, /upgrade-insecure-requests/);
   assert.match(headers, /\/assets\/img\/\*[\s\S]*Cache-Control: public, max-age=604800/);
   assert.match(read("scripts/make-dist.mjs"), /"_headers"/);
+  assert.match(read("scripts/make-dist.mjs"), /google\[a-z0-9\]\+\\\.html/, "verification files must ship");
 
   assert.match(read("robots.txt"), /Sitemap: https:\/\/abderrahimchouran\.ma\/sitemap\.xml/);
   assert.match(read("sitemap.xml"), /<loc>https:\/\/abderrahimchouran\.ma\/<\/loc>/);

@@ -6,7 +6,12 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "dist");
 
-const PUBLIC_FILES = ["index.html", "robots.txt", "sitemap.xml", "_headers"];
+/* Optional search-console verification files (google1234abcd.html) dropped at the root. */
+const verificationFiles = readdirSync(root).filter((file) =>
+  /^google[a-z0-9]+\.html$/i.test(file),
+);
+
+const PUBLIC_FILES = ["index.html", "robots.txt", "sitemap.xml", "_headers", ...verificationFiles];
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

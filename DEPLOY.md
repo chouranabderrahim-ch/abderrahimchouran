@@ -107,11 +107,40 @@ or a move to Cloudflare Pages keeps the same headers. `/_headers` itself is not 
 (Netlify answers `404`), and never duplicate the rules in `netlify.toml`: the header would
 be sent twice.
 
-## 6. After the first deploy
+## 6. Google Search Console
 
-- Submit `https://abderrahimchouran.ma/sitemap.xml` in Google Search Console.
-- Add the domain as the canonical URL everywhere (already in `index.html`, JSON-LD, OG).
-- www → apex redirect is configured by Netlify when the apex is primary.
+Verification needs the owner's Google account; the two deploy-side pieces are already in place.
+
+**Option A — Domain property, DNS TXT (recommended, no redeploy).**
+GSC → *Add property* → **Domain** → `abderrahimchouran.ma` → copy the `google-site-verification=…`
+value → Genious → *Mes domaines → Gérer le domaine → GESTION DNS* → add:
+
+| Type | Nom | Valeur | TTL |
+|---|---|---|---|
+| `TXT` | `@` | `google-site-verification=…` (exactly what GSC shows) | 3600 |
+
+Save, wait a few minutes, press **Verify**. Check propagation first with any DoH resolver:
+`https://cloudflare-dns.com/dns-query?name=abderrahimchouran.ma&type=TXT`.
+
+**Option B — URL-prefix property, HTML file.**
+GSC → **URL prefix** → `https://abderrahimchouran.ma/` → download `google….html` → drop it at the
+repo root → `npm run dist` copies any `google*.html` into `dist/` → redeploy. The file must answer
+`200` at `https://abderrahimchouran.ma/google….html`.
+
+**Option C — meta tag.** Paste `<meta name="google-site-verification" content="…">` into `<head>`,
+rebuild, redeploy.
+
+Then submit `https://abderrahimchouran.ma/sitemap.xml` under *Indexing → Sitemaps*.
+
+## 7. After the first deploy
+
+- Canonical URL is already on the apex everywhere (`index.html`, JSON-LD, OG).
+- www → apex redirect is configured by Netlify because the apex is primary.
+- The **Netlify badge** cannot be removed on the Free plan (`422`). It is a paid feature, so do not
+  hide it with CSS/JS: that is a plan circumvention. Measurements on 2026-11-14: +2 requests,
+  +22 KB transfer, 110 ms script, **no indexable text, no click interception, no layout shift** —
+  no SEO or rendering cost worth breaking a policy for. The CSP already prevents its inline
+  style/script from running, which is a side effect of the security policy, not a hiding hack.
 
 ## Alternatives (if Netlify is not kept)
 

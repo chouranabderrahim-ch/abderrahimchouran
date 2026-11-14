@@ -485,8 +485,8 @@
 
         <div class="mt-10 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
           <div class="card p-6 sm:p-8">
-            <p class="text-sm font-semibold text-navy-900">خطوات التسجيل</p>
-            <p class="mt-1 text-sm text-navy-800/70">أربع خطوات، من أول اتصال إلى يوم الامتحان.</p>
+            <p class="text-sm font-semibold text-navy-900">المسار الرسمي للتسجيل</p>
+            <p class="mt-1 text-sm text-navy-800/70">خمس خطوات، من أول اتصال إلى إيداع الملف في NARSA.</p>
 
             <ol class="mt-6 space-y-6">
               <li class="flex gap-4">
@@ -494,76 +494,310 @@
                 <div>
                   <p class="font-semibold">اختر الصنف وتواصل</p>
                   <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
-                    اسأل عن الصنف المناسب (A، B، C، EC) والمواعيد المتاحة عبر واتساب أو الهاتف.
+                    A للدراجات النارية، B للسيارات، C للشاحنات، EC للقاطرة ونصف المقطورة.
                   </p>
                 </div>
               </li>
               <li class="flex gap-4">
                 <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-amber-400">2</span>
                 <div>
-                  <p class="font-semibold">جهّز ملفك</p>
+                  <p class="font-semibold">أكمل التكوين</p>
                   <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
-                    بطاقة التعريف والشهادة الطبية والصور، مع تأكيد بقية الوثائق حسب الصنف قبل الزيارة.
+                    20 ساعة نظرية لكل الأصناف، ثم 20 ساعة تطبيقية للصنفين A وB و30 ساعة للصنفين C وEC.
                   </p>
                 </div>
               </li>
               <li class="flex gap-4">
                 <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-amber-400">3</span>
                 <div>
-                  <p class="font-semibold">ابدأ التكوين</p>
+                  <p class="font-semibold">جهّز الملف</p>
                   <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
-                    دروس قانون السير وقواعد الأولوية في القاعة، ثم حصص تطبيقية على الطريق والحلبة.
+                    بطاقة التعريف، الشهادة الطبية، الصور، ووصل الرسوم. القائمة الكاملة في بطاقة كل صنف أدناه.
                   </p>
                 </div>
               </li>
               <li class="flex gap-4">
                 <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-amber-400">4</span>
                 <div>
-                  <p class="font-semibold">استعد للامتحان</p>
+                  <p class="font-semibold">التسجيل الإلكتروني والموعد</p>
                   <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
-                    تمارين على الأسئلة، مراجعة الأولويات، وتدريب على ركن السيارة والكراج والمناورات.
+                    المؤسسة تسجّل بياناتك في نظام NARSA وتحجز موعد الامتحان النظري عبر المنصة المخصصة.
+                  </p>
+                </div>
+              </li>
+              <li class="flex gap-4">
+                <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-amber-400">5</span>
+                <div>
+                  <p class="font-semibold">إيداع الملف والامتحان</p>
+                  <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
+                    يُودع الملف بمركز NARSA التابع لمحل سكنتك، وتُجرى الاختبارات النظرية والتطبيقية هناك.
                   </p>
                 </div>
               </li>
             </ol>
+
+            <p class="mt-6 rounded-xl bg-mist-50 px-4 py-3 text-xs leading-relaxed text-navy-800/70">
+              بعد النجاح في الاختبار التطبيقي تُسلَّم رخصة مؤقتة صالحة 60 يوماً، تُبدَّل برخصة نهائية صالحة 10 سنوات.
+              وفي حالة الرسوب، تُحدَّد إعادة الامتحان بعد 15 يوماً.
+            </p>
           </div>
 
           <div class="flex flex-col gap-5">
             <div class="card p-6 sm:p-8">
               <p class="text-sm font-semibold text-navy-900">الأصناف المتاحة</p>
               <ul class="mt-4 grid grid-cols-2 gap-3">
-                <li class="rounded-xl bg-mist-50 px-4 py-3">
-                  <span class="block text-lg font-bold text-navy-900">A</span>
-                  <span class="mt-0.5 block text-xs text-navy-800/70">دراجات نارية</span>
+                <li>
+                  <a href="#cat-a" class="block rounded-xl bg-mist-50 px-4 py-3 transition-colors hover:bg-mist-100">
+                    <span class="block text-lg font-bold text-navy-900">A</span>
+                    <span class="mt-0.5 block text-xs text-navy-800/70">دراجات نارية · 18+</span>
+                  </a>
                 </li>
-                <li class="rounded-xl bg-mist-50 px-4 py-3">
-                  <span class="block text-lg font-bold text-navy-900">B</span>
-                  <span class="mt-0.5 block text-xs text-navy-800/70">سيارات</span>
+                <li>
+                  <a href="#cat-b" class="block rounded-xl bg-mist-50 px-4 py-3 transition-colors hover:bg-mist-100">
+                    <span class="block text-lg font-bold text-navy-900">B</span>
+                    <span class="mt-0.5 block text-xs text-navy-800/70">سيارات · 18+</span>
+                  </a>
                 </li>
-                <li class="rounded-xl bg-mist-50 px-4 py-3">
-                  <span class="block text-lg font-bold text-navy-900">C</span>
-                  <span class="mt-0.5 block text-xs text-navy-800/70">شاحنات</span>
+                <li>
+                  <a href="#cat-c" class="block rounded-xl bg-mist-50 px-4 py-3 transition-colors hover:bg-mist-100">
+                    <span class="block text-lg font-bold text-navy-900">C</span>
+                    <span class="mt-0.5 block text-xs text-navy-800/70">شاحنات · 21+</span>
+                  </a>
                 </li>
-                <li class="rounded-xl bg-mist-50 px-4 py-3">
-                  <span class="block text-lg font-bold text-navy-900">EC</span>
-                  <span class="mt-0.5 block text-xs text-navy-800/70">قاطرة ونصف مقطورة</span>
+                <li>
+                  <a href="#cat-ec" class="block rounded-xl bg-mist-50 px-4 py-3 transition-colors hover:bg-mist-100">
+                    <span class="block text-lg font-bold text-navy-900">EC</span>
+                    <span class="mt-0.5 block text-xs text-navy-800/70">قاطرة ونصف مقطورة · 21+</span>
+                  </a>
                 </li>
               </ul>
               <p class="mt-4 text-xs leading-relaxed text-navy-800/70">
-                الشروط العمرية والوثائق تختلف حسب الصنف؛ يؤكدها المكتب قبل فتح الملف.
+                اضغط على أي صنف للانتقال إلى شروطه ووثائقه.
               </p>
             </div>
 
             <div class="rounded-2xl bg-navy-900 p-6 text-white sm:p-8">
               <p class="text-sm font-semibold text-amber-400">قبل الزيارة</p>
               <p class="mt-2 text-sm leading-relaxed text-white/75">
-                جهّز بطاقة التعريف الوطنية، الشهادة الطبية، والصور الشمسية. بقية الوثائق تختلف
-                حسب الصنف، ويؤكدها المكتب هاتفياً قبل الزيارة.
+                في كل الأصناف: بطاقة التعريف سارية الصلاحية، شهادة طبية لا تتجاوز 3 أشهر،
+                صورتان شمسيتان 35×45 مم بخلفية زرقاء، ووصل أداء الرسوم. الشهادة الطبية
+                تُطلب قبل فتح الملف لا بعده.
               </p>
               <a href="https://wa.me/212661539712" data-wa-text="السلام عليكم أستاذ عبد الرحيم، أرغب في التسجيل بفرع النور 1 (تامسنا). ما هي الوثائق المطلوبة والمواعيد المتاحة؟" target="_blank" rel="noopener" class="btn btn-wa mt-5 w-full">
                 أريد التسجيل الآن
               </a>
             </div>
+          </div>
+        </div>
+
+        <div class="mt-12">
+          <div class="max-w-2xl">
+            <p class="eyebrow">بطاقات الأصناف</p>
+            <h3 class="h2 mt-3">الشروط والوثائق لكل صنف</h3>
+            <p class="mt-4 text-sm leading-relaxed text-navy-800/75">
+              المعطيات أدناه مطابقة لما ينشره المركز الوطني للسلامة الطرقية (NARSA) في خدمة
+              «الحصول على رخصة السياقة لأول مرة» وخدمة «تمديد الصنف»، مع الإشارة إلى ما يخصّ
+              فرع النور 1 في التكوين والمواعيد.
+            </p>
+          </div>
+
+          <div class="mt-8 grid gap-5 sm:grid-cols-2">
+            <article id="cat-a" class="card flex flex-col p-6 sm:p-7">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="text-lg font-bold text-navy-900">الصنف A — الدراجات النارية</h4>
+                  <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
+                    دراجة نارية بسعة تتجاوز 125 سم³ وقوة لا تتجاوز 73.6 كيلوواط، مع أو بدون عربة جانبية.
+                  </p>
+                </div>
+                <span dir="ltr" class="shrink-0 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold text-navy-950">18+</span>
+              </div>
+
+              <dl class="mt-5 grid grid-cols-2 gap-3 text-sm">
+                <div class="rounded-xl bg-mist-50 px-3 py-2">
+                  <dt class="text-xs text-navy-800/70">التكوين</dt>
+                  <dd class="mt-0.5 font-semibold text-navy-900">20 س نظرية + 20 س تطبيقية</dd>
+                </div>
+                <div class="rounded-xl bg-mist-50 px-3 py-2">
+                  <dt class="text-xs text-navy-800/70">الامتحان النظري</dt>
+                  <dd class="mt-0.5 font-semibold text-navy-900">46 سؤالاً · النجاح 38/46</dd>
+                </div>
+              </dl>
+
+              <p class="mt-4 text-sm leading-relaxed text-navy-800/75">
+                <span class="font-semibold text-navy-900">الشرط المسبق:</span>
+                بلوغ 18 سنة، وأهلية طبية للصنف A. لا تُشترط رخصة سابقة.
+              </p>
+
+              <details class="mt-4 rounded-xl border border-mist-200">
+                <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-navy-900">
+                  الوثائق المطلوبة (6)
+                </summary>
+                <ol class="ms-4 list-decimal space-y-2 border-t border-mist-200 px-4 pb-4 pe-5 pt-3 text-sm leading-relaxed text-navy-800/75">
+                  <li>مطبوع الطلب: تسجّله المؤسسة إلكترونياً ويوقّعه المترشح.</li>
+                  <li>وصل أداء حقوق الطابع والأجرة من قباضة الخزينة العامة.</li>
+                  <li>نسخة من البطاقة الوطنية للتعريف سارية الصلاحية أو جواز السفر المغربي، مع إثبات محل السكنى إن اختلف عن دائرة مركز NARSA.</li>
+                  <li>شهادة طبية من طبيب معتمد، لا تتجاوز 3 أشهر، تثبت الأهلية للصنف A.</li>
+                  <li>شهادة نهاية التكوين من مؤسسة تعليم السياقة المعتمدة.</li>
+                  <li>صورتان شمسيتان حديثتان 35×45 مم بخلفية زرقاء.</li>
+                </ol>
+              </details>
+
+              <a href="https://wa.me/212661539712" data-wa-text="السلام عليكم أستاذ عبد الرحيم، أرغب في التسجيل للصنف A (دراجات نارية) بفرع النور 1 (تامسنا). ما هي المواعيد المتاحة؟" target="_blank" rel="noopener" class="btn btn-wa mt-4 w-full">
+                سجّل في الصنف A
+              </a>
+            </article>
+
+            <article id="cat-b" class="card flex flex-col p-6 sm:p-7">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="text-lg font-bold text-navy-900">الصنف B — السيارات</h4>
+                  <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
+                    سيارات نقل الأشخاص حتى 9 مقاعد بما فيهم السائق، ونقل البضائع حتى 3.5 طن،
+                    مع مقطورة حتى 750 كغ، وفوق ذلك وفق الشروط المحددة قانوناً.
+                  </p>
+                </div>
+                <span dir="ltr" class="shrink-0 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold text-navy-950">18+</span>
+              </div>
+
+              <dl class="mt-5 grid grid-cols-2 gap-3 text-sm">
+                <div class="rounded-xl bg-mist-50 px-3 py-2">
+                  <dt class="text-xs text-navy-800/70">التكوين</dt>
+                  <dd class="mt-0.5 font-semibold text-navy-900">20 س نظرية + 20 س تطبيقية</dd>
+                </div>
+                <div class="rounded-xl bg-mist-50 px-3 py-2">
+                  <dt class="text-xs text-navy-800/70">الامتحان النظري</dt>
+                  <dd class="mt-0.5 font-semibold text-navy-900">40 سؤالاً · النجاح 32/40</dd>
+                </div>
+              </dl>
+
+              <p class="mt-4 text-sm leading-relaxed text-navy-800/75">
+                <span class="font-semibold text-navy-900">الشرط المسبق:</span>
+                بلوغ 18 سنة، وأهلية طبية للصنف B. لا تُشترط رخصة سابقة.
+              </p>
+
+              <details class="mt-4 rounded-xl border border-mist-200">
+                <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-navy-900">
+                  الوثائق المطلوبة (6)
+                </summary>
+                <ol class="ms-4 list-decimal space-y-2 border-t border-mist-200 px-4 pb-4 pe-5 pt-3 text-sm leading-relaxed text-navy-800/75">
+                  <li>مطبوع الطلب: تسجّله المؤسسة إلكترونياً ويوقّعه المترشح.</li>
+                  <li>وصل أداء حقوق الطابع والأجرة من قباضة الخزينة العامة.</li>
+                  <li>نسخة من البطاقة الوطنية للتعريف سارية الصلاحية أو جواز السفر المغربي، مع إثبات محل السكنى إن اختلف عن دائرة مركز NARSA.</li>
+                  <li>شهادة طبية من طبيب معتمد، لا تتجاوز 3 أشهر، تثبت الأهلية للصنف B.</li>
+                  <li>شهادة نهاية التكوين من مؤسسة تعليم السياقة المعتمدة.</li>
+                  <li>صورتان شمسيتان حديثتان 35×45 مم بخلفية زرقاء.</li>
+                </ol>
+              </details>
+
+              <a href="https://wa.me/212661539712" data-wa-text="السلام عليكم أستاذ عبد الرحيم، أرغب في التسجيل للصنف B (سيارات) بفرع النور 1 (تامسنا). ما هي المواعيد المتاحة؟" target="_blank" rel="noopener" class="btn btn-wa mt-4 w-full">
+                سجّل في الصنف B
+              </a>
+            </article>
+
+            <article id="cat-c" class="card flex flex-col p-6 sm:p-7">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="text-lg font-bold text-navy-900">الصنف C — الشاحنات</h4>
+                  <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
+                    شاحنات نقل البضائع التي يتجاوز وزنها الإجمالي المسموح 3500 كغ،
+                    مع مقطورة لا يتجاوز وزنها 750 كغ.
+                  </p>
+                </div>
+                <span dir="ltr" class="shrink-0 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold text-navy-950">21+</span>
+              </div>
+
+              <dl class="mt-5 grid grid-cols-2 gap-3 text-sm">
+                <div class="rounded-xl bg-mist-50 px-3 py-2">
+                  <dt class="text-xs text-navy-800/70">التكوين</dt>
+                  <dd class="mt-0.5 font-semibold text-navy-900">20 س نظرية + 30 س تطبيقية</dd>
+                </div>
+                <div class="rounded-xl bg-mist-50 px-3 py-2">
+                  <dt class="text-xs text-navy-800/70">الامتحان النظري</dt>
+                  <dd class="mt-0.5 font-semibold text-navy-900">46 سؤالاً · النجاح 38/46</dd>
+                </div>
+              </dl>
+
+              <p class="mt-4 text-sm leading-relaxed text-navy-800/75">
+                <span class="font-semibold text-navy-900">الشرط المسبق:</span>
+                بلوغ 21 سنة، ويُفتح الملف كتمديد للصنف C مع نسخة من رخصة B الحالية.
+              </p>
+
+              <details class="mt-4 rounded-xl border border-mist-200">
+                <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-navy-900">
+                  الوثائق المطلوبة (7)
+                </summary>
+                <ol class="ms-4 list-decimal space-y-2 border-t border-mist-200 px-4 pb-4 pe-5 pt-3 text-sm leading-relaxed text-navy-800/75">
+                  <li>مطبوع الطلب: تسجّله المؤسسة إلكترونياً ويوقّعه المترشح.</li>
+                  <li>وصل أداء حقوق الطابع والأجرة من قباضة الخزينة العامة.</li>
+                  <li>نسخة من البطاقة الوطنية للتعريف سارية الصلاحية أو جواز السفر المغربي، مع إثبات محل السكنى إن اختلف عن دائرة مركز NARSA.</li>
+                  <li>شهادة طبية من طبيب معتمد، لا تتجاوز 3 أشهر، تثبت الأهلية للصنف C.</li>
+                  <li>شهادة نهاية التكوين من مؤسسة تعليم السياقة المعتمدة.</li>
+                  <li>صورتان شمسيتان حديثتان 35×45 مم بخلفية زرقاء.</li>
+                  <li>نسخة من الرخصة الحالية (الصنف B)، ويُعاد أصلها إلى مصلحة إصدار الرخص عند النجاح.</li>
+                </ol>
+              </details>
+
+              <a href="https://wa.me/212661539712" data-wa-text="السلام عليكم أستاذ عبد الرحيم، أرغب في التسجيل للصنف C (شاحنات) بفرع النور 1 (تامسنا). ما هي المواعيد المتاحة؟" target="_blank" rel="noopener" class="btn btn-wa mt-4 w-full">
+                سجّل في الصنف C
+              </a>
+            </article>
+
+            <article id="cat-ec" class="card flex flex-col p-6 sm:p-7">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h4 class="text-lg font-bold text-navy-900">الصنف EC — القاطرة ونصف المقطورة</h4>
+                  <p class="mt-1 text-sm leading-relaxed text-navy-800/70">
+                    مركبة من الصنف C مع مقطورة يتجاوز وزنها الإجمالي المسموح 750 كغ.
+                  </p>
+                </div>
+                <span dir="ltr" class="shrink-0 rounded-lg bg-amber-500 px-2.5 py-1 text-xs font-bold text-navy-950">21+</span>
+              </div>
+
+              <dl class="mt-5 grid grid-cols-2 gap-3 text-sm">
+                <div class="rounded-xl bg-mist-50 px-3 py-2">
+                  <dt class="text-xs text-navy-800/70">التكوين</dt>
+                  <dd class="mt-0.5 font-semibold text-navy-900">20 س نظرية + 30 س تطبيقية</dd>
+                </div>
+                <div class="rounded-xl bg-mist-50 px-3 py-2">
+                  <dt class="text-xs text-navy-800/70">الامتحان النظري</dt>
+                  <dd class="mt-0.5 font-semibold text-navy-900">46 سؤالاً · النجاح 38/46</dd>
+                </div>
+              </dl>
+
+              <p class="mt-4 text-sm leading-relaxed text-navy-800/75">
+                <span class="font-semibold text-navy-900">الشرط المسبق:</span>
+                بلوغ 21 سنة، ويُفتح الملف كتمديد للصنف EC مع نسخة من رخصة C الحالية.
+              </p>
+
+              <details class="mt-4 rounded-xl border border-mist-200">
+                <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-navy-900">
+                  الوثائق المطلوبة (7)
+                </summary>
+                <ol class="ms-4 list-decimal space-y-2 border-t border-mist-200 px-4 pb-4 pe-5 pt-3 text-sm leading-relaxed text-navy-800/75">
+                  <li>مطبوع الطلب: تسجّله المؤسسة إلكترونياً ويوقّعه المترشح.</li>
+                  <li>وصل أداء حقوق الطابع والأجرة من قباضة الخزينة العامة.</li>
+                  <li>نسخة من البطاقة الوطنية للتعريف سارية الصلاحية أو جواز السفر المغربي، مع إثبات محل السكنى إن اختلف عن دائرة مركز NARSA.</li>
+                  <li>شهادة طبية من طبيب معتمد، لا تتجاوز 3 أشهر، تثبت الأهلية للصنف EC.</li>
+                  <li>شهادة نهاية التكوين من مؤسسة تعليم السياقة المعتمدة.</li>
+                  <li>صورتان شمسيتان حديثتان 35×45 مم بخلفية زرقاء.</li>
+                  <li>نسخة من الرخصة الحالية (الصنف C)، ويُعاد أصلها إلى مصلحة إصدار الرخص عند النجاح.</li>
+                </ol>
+              </details>
+
+              <a href="https://wa.me/212661539712" data-wa-text="السلام عليكم أستاذ عبد الرحيم، أرغب في التسجيل للصنف EC (قاطرة ونصف مقطورة) بفرع النور 1 (تامسنا). ما هي المواعيد المتاحة؟" target="_blank" rel="noopener" class="btn btn-wa mt-4 w-full">
+                سجّل في الصنف EC
+              </a>
+            </article>
+          </div>
+
+          <div class="mt-5 card p-5 sm:p-6">
+            <p class="text-xs leading-relaxed text-navy-800/70">
+              حالات خاصة يذكرها NARSA: شهادة متابعة دورة التربية على السلامة الطرقية عند إلغاء
+              الرخصة بعد فترة التجربة، ووصل إرجاع الرخصة عند إلغائها بفقدان جميع النقط. المصدر
+              الرسمي: <a href="https://khadamatnarsa.ma/fr/services/obtention-de-mon-permis-de-conduire-1ere-fois" target="_blank" rel="noopener" class="font-semibold text-navy-900 underline decoration-amber-500 decoration-2 underline-offset-2">خدمة «الحصول على رخصة السياقة لأول مرة» — NARSA</a>
+              و<a href="https://khadamatnarsa.ma/fr/services/extension-de-la-categorie-du-permis-de-conduire-aux-autres-categories" target="_blank" rel="noopener" class="font-semibold text-navy-900 underline decoration-amber-500 decoration-2 underline-offset-2">خدمة «تمديد الصنف»</a>.
+            </p>
           </div>
         </div>
 
