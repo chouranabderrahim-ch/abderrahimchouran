@@ -204,6 +204,11 @@ test("branding: institutional logo and real category photos are wired as files",
     assert.ok(!html.includes(`assets/img/cat-${cat}.svg`), `cartoon asset cat-${cat}.svg still referenced`);
   }
 
+  // the fleet photos come from the group archive and the caption says so
+  assert.match(html, /الأرشيف الرسمي لأسطول مؤسسة شوران/);
+  assert.match(html, /href="https:\/\/chouran\.ma\/"/);
+  assert.match(html, /التواصل مع فرع النور 1/);
+
   // every local asset the document points at exists in the repo, so nothing 404s in prod
   const local = new Set([
     ...[...html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)].map((m) => m[1]),
