@@ -21,7 +21,7 @@ Versions verified against the registry/distribution on 2026-11-13, not from memo
 | Styling | Tailwind CSS (**compiled**, not the CDN) | `4.3.5` (`latest`, not deprecated) | CDN build is dev-only; compiled output is 31.6 KB raw / **6.12 KB gzip** |
 | Behaviour | Vanilla JS, IIFE, no globals | ES2020 | 4 KB raw / **1.69 KB gzip**; no framework, no hydration |
 | Build | `@tailwindcss/cli` via `npm run build` | `4.3.5` | Three scripts: `dev` (watch + minify), `build` (minify), `test` |
-| Tests | `node --test` (built-in runner) | Node `26.13.1` | **14 contract tests**, 0 test dependencies |
+| Tests | `node --test` (built-in runner) | Node `26.13.1` | **16 contract tests**, 0 test dependencies |
 | Hosting | Netlify (static CDN, free tier) | — | `dist/` artifact only; TLS via Let's Encrypt, `force_ssl` on, no server runtime |
 | DNS | Genious.ma (`ns1..ns4.geniousdns.com`) | — | apex `A 75.2.60.5` + `www` `CNAME`; nameservers never moved |
 | Runtime | Node.js | `26.13.1` LTS "Lithium" | Build-time only; the page needs no Node at runtime |
@@ -81,7 +81,7 @@ netlify.toml               ← build only: publish dir, command, Node version
 scripts/make-dist.mjs      ← assembles dist/: index + assets + robots + sitemap + _headers
 robots.txt / sitemap.xml   ← single-URL sitemap pointing at the canonical apex
 DEPLOY.md                  ← runbook: build → Netlify → DNS at Genious → TLS → verify
-tests/site.test.mjs        ← 14 contract tests: domain, identity, categories, facade, a11y, deploy
+tests/site.test.mjs        ← 16 contract tests: domain, identity, categories, branding, facade, a11y, deploy
 package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 PROJECT_MAP.md             ← this file
@@ -157,6 +157,8 @@ A static page must not ship a logger. Instead:
 | Category layout | headless Chrome at 390 and 1280 px | 0 px horizontal overflow with all dossiers closed **and** open; cards stack on mobile, 2-up on desktop |
 | Page weight | `dist/index.html` after the 4 cards | 67.4 KB raw / **11.95 KB gzip** (Brotli 9.2 KB), CSS unchanged at 6.16 KB gzip |
 | Netlify badge — SEO | live DOM probe | the injected iframe adds **no text to the document** (`mentionsNetlify: false`), no heading, no link; the badge cannot influence indexing |
+| Brand assets | self-hosted SVG, 671 B–2.5 KB each | The logo is one 96×96 SVG used in the header and footer (`alt=""`, the accessible name comes from the link), the four category illustrations are 640×400 SVGs referenced with `width`/`height` (no CLS) and `loading="lazy"`, favicon and 180×180 `apple-touch-icon.png` match the mark; every local `src`/`href` is asserted to exist on disk by the test suite |
+| Search Console tag | `meta[name=google-site-verification]` | injected as the last element before `</head>`, value `Wj4FJJFdbfouXnGcGGt3e0oTBSlvm_xb9HAWY_h9UYc`; exactly one occurrence, covered by a test |
 | Netlify badge — runtime | 3 alternating runs, cache cleared | +2 requests and **+22 KB** transfer (286 → 308 KB), 110 ms script; LCP/CLS medians overlap run-to-run noise (LCP 400 ms vs 1436 ms across samples), i.e. **no measurable rendering penalty** |
 | Netlify badge — interaction | `elementFromPoint` inside the fixed 216×92 box | returns the page element underneath, not the iframe: the badge does not intercept clicks |
 
@@ -186,7 +188,7 @@ A static page must not ship a logger. Instead:
 
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
-| D-5 | **user** | Google Search Console: the domain cannot be verified without the owner's Google account. Two paths are ready — (a) **Domain property** + `TXT` at Genious `@` = `google-site-verification=…`, no deploy needed; (b) **URL-prefix property** + the `google….html` file, which `npm run dist` now copies to `dist/` automatically | GSC shows «Ownership verified» and the sitemap is submitted |
+| D-5 | **user** | Google Search Console: the **meta-tag verification is live** (`Wj4FJJF…9UYc`, the last element in `<head>`), so the property only needs to be confirmed in GSC and the sitemap submitted. DNS TXT and the `google….html` file remain supported if the meta tag is ever rejected | GSC shows «Ownership verified» and the sitemap is submitted |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 
 Content decisions made without asking (all reversible, one edit each):

@@ -1,8 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="شعار عبد الرحيم شوران">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="شعار مؤسسة شوران لتعليم السياقة">
   <rect width="64" height="64" rx="14" fill="#0b1b33"/>
-  <g fill="none" stroke="#f59e0b" stroke-width="3.4" stroke-linecap="round">
-    <circle cx="32" cy="32" r="16"/>
-    <circle cx="32" cy="32" r="4.6"/>
-    <path d="M32 27.4V12M25.6 36.3 12 43M38.4 36.3 52 43"/>
+  <g fill="none" stroke="#f59e0b" stroke-linecap="round">
+    <circle cx="32" cy="28" r="14.5" stroke-width="3.6"/>
+    <path d="M32 23.7V16M28.3 30 19.5 35M35.7 30 44.5 35" stroke-width="3.2"/>
+  </g>
+  <circle cx="32" cy="28" r="4.4" fill="#f59e0b"/>
+  <g fill="#f59e0b" opacity=".5">
+    <rect x="16" y="52" width="9" height="3.4" rx="1.7"/>
+    <rect x="30" y="52" width="9" height="3.4" rx="1.7"/>
+    <rect x="44" y="52" width="4" height="3.4" rx="1.7"/>
   </g>
 </svg>

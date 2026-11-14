@@ -1,7 +1,7 @@
 /* Contract tests for the single-page site. No dependencies: node --test. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -171,6 +171,34 @@ test("categories: A/B/C/EC carry the official NARSA age, hours, exam and dossier
 
   // claim is sourced, not invented
   assert.match(enrolment, /khadamatnarsa\.ma/);
+});
+
+test("search console: the Google verification meta is the last element in <head>", () => {
+  const head = html.slice(0, html.indexOf("</head>"));
+  const marker =
+    '<meta name="google-site-verification" content="Wj4FJJFdbfouXnGcGGt3e0oTBSlvm_xb9HAWY_h9UYc" />';
+  assert.ok(head.includes(marker), "verification meta missing");
+  assert.match(head.slice(head.lastIndexOf(marker) + marker.length), /^\s*$/);
+  assert.equal((html.match(/google-site-verification/g) || []).length, 1, "tag duplicated");
+});
+
+test("branding: institutional logo and category illustrations are real files", () => {
+  assert.equal((html.match(/src="assets\/img\/logo-chouran\.svg"/g) || []).length, 2, "logo must render in header and footer");
+  assert.equal(ld.logo, `${DOMAIN}assets/img/logo-chouran.svg`);
+  assert.match(html, /<link rel="apple-touch-icon" href="assets\/img\/apple-touch-icon\.png">/);
+
+  for (const cat of ["a", "b", "c", "ec"]) {
+    const img = html.match(new RegExp(`<img src="assets/img/cat-${cat}\\.svg"[^>]*>`));
+    assert.ok(img, `category image ${cat} not mapped`);
+    assert.match(img[0], /alt="[^"]+"/, `category image ${cat} needs alt text`);
+    assert.match(img[0], /width="640" height="400"/, `category image ${cat} needs intrinsic size`);
+    assert.match(img[0], /loading="lazy"/);
+  }
+
+  // every local asset the document points at exists in the repo, so nothing 404s in prod
+  const local = new Set([...html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)].map((m) => m[1]));
+  assert.ok(local.size >= 8, `expected the asset set, found ${local.size}`);
+  for (const src of local) assert.ok(existsSync(join(root, src)), `missing asset: ${src}`);
 });
 
 test("deployment: _headers ships the security policy, robots and sitemap", () => {

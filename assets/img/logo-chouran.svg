@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="شعار مؤسسة شوران لتعليم السياقة">
+  <rect width="96" height="96" rx="22" fill="#0b1b33"/>
+  <g fill="none" stroke="#f59e0b" stroke-linecap="round">
+    <circle cx="48" cy="42" r="21" stroke-width="5"/>
+    <path d="M48 35.6V24M42.7 45 29.6 52.3M53.3 45 66.4 52.3" stroke-width="4.2"/>
+  </g>
+  <circle cx="48" cy="42" r="6.2" fill="#f59e0b"/>
+  <g fill="#f59e0b" opacity=".5">
+    <rect x="26" y="78" width="14" height="5" rx="2.5"/>
+    <rect x="47" y="78" width="14" height="5" rx="2.5"/>
+    <rect x="68" y="78" width="6" height="5" rx="2.5"/>
+  </g>
+</svg>

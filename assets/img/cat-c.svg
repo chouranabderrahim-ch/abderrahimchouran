@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="cat-c-title">
+  <title id="cat-c-title">رسم توضيحي: شاحنة — الصنف C</title>
+  <rect width="640" height="400" fill="#e9eef5"/>
+  <circle cx="536" cy="76" r="120" fill="#ffffff" opacity=".55"/>
+  <path d="M0 330h640v70H0z" fill="#d7e0ea"/>
+  <path d="M0 330h640" stroke="#c3cfdd" stroke-width="2"/>
+  <path d="M0 372h640" stroke="#f5b942" stroke-width="6" stroke-dasharray="30 26" opacity=".8"/>
+  <ellipse cx="326" cy="358" rx="256" ry="12" fill="#0b1b33" opacity=".1"/>
+
+  <!-- wheels behind the chassis -->
+  <circle cx="158" cy="310" r="46" fill="none" stroke="#0b1b33" stroke-width="15"/>
+  <circle cx="158" cy="310" r="22" fill="#f5f7fa" stroke="#f59e0b" stroke-width="7"/>
+  <circle cx="302" cy="310" r="46" fill="none" stroke="#0b1b33" stroke-width="15"/>
+  <circle cx="302" cy="310" r="22" fill="#f5f7fa" stroke="#f59e0b" stroke-width="7"/>
+  <circle cx="498" cy="310" r="46" fill="none" stroke="#0b1b33" stroke-width="15"/>
+  <circle cx="498" cy="310" r="22" fill="#f5f7fa" stroke="#f59e0b" stroke-width="7"/>
+
+  <!-- chassis -->
+  <rect x="86" y="292" width="474" height="18" rx="6" fill="#0b1b33" opacity=".35"/>
+
+  <!-- cargo body -->
+  <rect x="88" y="148" width="332" height="150" rx="10" fill="#12283f"/>
+  <rect x="88" y="196" width="332" height="12" fill="#f59e0b" opacity=".9"/>
+  <g stroke="#2a4e74" stroke-width="4" opacity=".55">
+    <path d="M124 214v72M164 214v72M204 214v72M244 214v72M284 214v72M324 214v72M364 214v72"/>
+  </g>
+
+  <!-- cab -->
+  <path d="M420 298v-94q0-14 14-14h50q12 0 20 10l42 54q8 10 8 22v22z" fill="#0b1b33"/>
+  <path d="M462 202h18q6 0 10 6l28 36h-56z" fill="#e9eef5"/>
+  <rect x="430" y="206" width="24" height="38" rx="4" fill="#e9eef5" opacity=".75"/>
+  <rect x="552" y="268" width="26" height="14" rx="7" fill="#f59e0b"/>
+  <rect x="544" y="288" width="38" height="12" rx="5" fill="#64748b"/>
+  <rect x="420" y="252" width="14" height="34" rx="4" fill="#1b3a5b"/>
+</svg>

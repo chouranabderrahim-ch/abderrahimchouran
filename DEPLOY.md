@@ -109,9 +109,17 @@ be sent twice.
 
 ## 6. Google Search Console
 
-Verification needs the owner's Google account; the two deploy-side pieces are already in place.
+Verification needs the owner's Google account; the deploy-side piece is already shipped.
 
-**Option A — Domain property, DNS TXT (recommended, no redeploy).**
+**Already live — meta tag (URL-prefix property).** `<meta name="google-site-verification"
+content="Wj4FJJFdbfouXnGcGGt3e0oTBSlvm_xb9HAWY_h9UYc" />` is the last element before `</head>`,
+so: GSC → *Add property* → **URL prefix** → `https://abderrahimchouran.ma/` → **Verify**.
+Nothing else to build. The token is asserted by `tests/site.test.mjs`, which also fails if the
+tag is duplicated or moved out of the head.
+
+Fallbacks if the meta tag is rejected:
+
+**Option A — Domain property, DNS TXT (no redeploy).**
 GSC → *Add property* → **Domain** → `abderrahimchouran.ma` → copy the `google-site-verification=…`
 value → Genious → *Mes domaines → Gérer le domaine → GESTION DNS* → add:
 
@@ -126,9 +134,6 @@ Save, wait a few minutes, press **Verify**. Check propagation first with any DoH
 GSC → **URL prefix** → `https://abderrahimchouran.ma/` → download `google….html` → drop it at the
 repo root → `npm run dist` copies any `google*.html` into `dist/` → redeploy. The file must answer
 `200` at `https://abderrahimchouran.ma/google….html`.
-
-**Option C — meta tag.** Paste `<meta name="google-site-verification" content="…">` into `<head>`,
-rebuild, redeploy.
 
 Then submit `https://abderrahimchouran.ma/sitemap.xml` under *Indexing → Sitemaps*.
 
