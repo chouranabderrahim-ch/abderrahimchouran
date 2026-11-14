@@ -135,12 +135,22 @@ test("budget: CSS stays under 12 KB gzipped and JS stays dependency-free", () =>
   assert.ok(!/\bconsole\.log\(/.test(js), "ungated console.log introduced");
 });
 
-test("deployment: Netlify serves dist with security headers, robots and sitemap", () => {
+test("deployment: _headers ships the security policy, robots and sitemap", () => {
   const toml = read("netlify.toml");
   assert.match(toml, /publish\s*=\s*"dist"/);
   assert.match(toml, /command\s*=\s*"npm run dist"/);
-  assert.match(toml, /Content-Security-Policy/);
-  assert.match(toml, /X-Content-Type-Options/);
+  assert.ok(!/\[\[headers\]\]/.test(toml), "headers duplicated: they belong in _headers");
+
+  const headers = read("_headers");
+  assert.match(headers, /^\/\*$/m);
+  assert.match(headers, /Content-Security-Policy: default-src 'self'/);
+  assert.match(headers, /X-Content-Type-Options: nosniff/);
+  assert.match(headers, /X-Frame-Options: SAMEORIGIN/);
+  assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/);
+  assert.match(headers, /frame-src https:\/\/www\.google\.com https:\/\/www\.youtube-nocookie\.com/);
+  assert.match(headers, /upgrade-insecure-requests/);
+  assert.match(headers, /\/assets\/img\/\*[\s\S]*Cache-Control: public, max-age=604800/);
+  assert.match(read("scripts/make-dist.mjs"), /"_headers"/);
 
   assert.match(read("robots.txt"), /Sitemap: https:\/\/abderrahimchouran\.ma\/sitemap\.xml/);
   assert.match(read("sitemap.xml"), /<loc>https:\/\/abderrahimchouran\.ma\/<\/loc>/);

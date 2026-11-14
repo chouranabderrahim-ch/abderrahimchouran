@@ -2,10 +2,10 @@
 
 Product: **personal official site** — Abderrahim Chouran, directeur & moniteur de conduite,
 مؤسسة شوران لتعليم السياقة — فرع النور 1 (شوران النور), تامسنا, Morocco.
-Domain: **https://abderrahimchouran.ma/** — attached to Netlify, DNS not delegated yet (see D-3).
-Live now: **https://abderrahimchouran.netlify.app/** (HTTP 200, production CSP, 0 console errors).
+Domain: **https://abderrahimchouran.ma/** — live, TLS + Force HTTPS on, DNS at Genious.
+Live now: **https://abderrahimchouran.ma/** (HTTP 200, production CSP, 0 violations from the page).
 Repo: `C:\Users\HP\Documents\Projet par défaut` · branch `main`
-Spec received: 2026-11-13 · v2 (personal domain + registration) built 2026-11-13 · Status: **`LIVE on Netlify — apex pending DNS`**
+Spec received: 2026-11-13 · v2 (personal domain + registration) built 2026-11-13 · Status: **`SHIPPED — live on the apex with HTTPS`**
 
 One page. One goal: a WhatsApp message or a phone call. Every section below serves that goal.
 
@@ -22,8 +22,8 @@ Versions verified against the registry/distribution on 2026-11-13, not from memo
 | Behaviour | Vanilla JS, IIFE, no globals | ES2020 | 4 KB raw / **1.69 KB gzip**; no framework, no hydration |
 | Build | `@tailwindcss/cli` via `npm run build` | `4.3.5` | Three scripts: `dev` (watch + minify), `build` (minify), `test` |
 | Tests | `node --test` (built-in runner) | Node `26.13.1` | **13 contract tests**, 0 test dependencies |
-| Hosting | Netlify (static CDN, free tier) | — | `dist/` artifact only; TLS via Let's Encrypt, no server runtime |
-| DNS | Genious.ma (registrar DNS kept) | — | apex `A` + `www` `CNAME`; no nameserver migration |
+| Hosting | Netlify (static CDN, free tier) | — | `dist/` artifact only; TLS via Let's Encrypt, `force_ssl` on, no server runtime |
+| DNS | Genious.ma (`ns1..ns4.geniousdns.com`) | — | apex `A 75.2.60.5` + `www` `CNAME`; nameservers never moved |
 | Runtime | Node.js | `26.13.1` LTS "Lithium" | Build-time only; the page needs no Node at runtime |
 | npm | — | `11.20.0` | Bundled with Node 26; npm 12.x deliberately deferred |
 | Type | IBM Plex Sans Arabic 400/500/600/700 | Google Fonts, `display=swap` | Professional Arabic face, `preconnect` + system fallback |
@@ -75,11 +75,13 @@ assets/css/site.css        ← build output (minified). Never edited by hand.
 assets/js/main.js          ← 5 behaviours, 4 KB, no dependencies
 assets/img/favicon.svg     ← steering-wheel mark on navy
 assets/img/og-cover.png    ← 1200×630 social card, captured from the live hero (141 KB)
-netlify.toml               ← publish dir, CSP + security headers, image cache
-scripts/make-dist.mjs      ← assembles dist/: index + assets + robots + sitemap
+_headers                   ← CSP + security headers + image cache; copied verbatim into dist/
+netlify.toml               ← build only: publish dir, command, Node version
+scripts/make-dist.mjs      ← assembles dist/: index + assets + robots + sitemap + _headers
 robots.txt / sitemap.xml   ← single-URL sitemap pointing at the canonical apex
-DEPLOY.md                  ← runbook: build → Netlify → DNS at Genious → verify
+DEPLOY.md                  ← runbook: build → Netlify → DNS at Genious → TLS → verify
 tests/site.test.mjs        ← 13 contract tests: domain, identity, branch facts, facade, a11y, deploy
+package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 PROJECT_MAP.md             ← this file
 ```
@@ -140,13 +142,16 @@ A static page must not ship a logger. Instead:
 | Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
 | Branch exclusivity | grep for the other three branches | **0 hits** |
 | Social card | re-captured from the new hero | 1200×630, **141 KB** |
-| Deploy artifact | `npm run dist` | **8 files, 234 KB** — no `node_modules`, no tests |
-| Production CSP | `dist/` served with the exact `netlify.toml` headers in headless Chrome | **0 violations**; fonts 16 loaded, images 7/7, map + YouTube facade work |
-| Live deploy | `HEAD https://abderrahimchouran.netlify.app/` on 2026-11-14 | **200**, CSP + `X-Content-Type-Options` + HSTS present, canonical points at the apex |
-| Live page | headless Chrome against the live URL | title/h1/dir/lang OK, fonts loaded, **7/7 images**, map + 6-section nav OK, WhatsApp prefilled, YouTube facade swaps to `youtube-nocookie`, `year=2026` |
+| Deploy artifact | `npm run dist` | **9 files, 235 KB** — no `node_modules`, no tests |
+| Production CSP | `dist/` served with the production headers in headless Chrome | **0 violations**; fonts 16 loaded, images 7/7, map + YouTube facade work |
+| Live deploy | `HEAD https://abderrahimchouran.ma/` on 2026-11-14 | **200**, all 7 headers, single CSP, HSTS `max-age=31536000`, canonical on the apex |
+| Live page | headless Chrome against the apex | title/h1/dir/lang OK, fonts loaded, **7/7 images**, map + 6-section nav OK, WhatsApp prefilled, YouTube facade swaps to `youtube-nocookie`, `year=2026` |
 | CSP on the live page | `Log.entryAdded` source `security` | **0 violations from our document**; the only 2 come from `about:srcdoc`, i.e. Netlify's mandatory injected badge iframe (its 35 KB HUD cannot be removed on Free: `422 Removing the Netlify badge is not available on this plan`) |
 | Access wall | `sso_login` on the project | was `true` → `401`; cleared by `PATCH /sites/{id} {"sso_login":false,"sso_login_context":"all"}`, account-level toggle returns `422 Account is not eligible to update global access controls` |
-| DNS posture | `resolve NS/SOA/A` on 2026-11-14 (`cloudflare-dns.com`) | **NXDOMAIN** — the zone is not delegated at all yet; Genious must publish its nameservers first — see D-3 |
+| DNS | Cloudflare, Google and the local ISP resolver on 2026-11-14 | `A @ = 75.2.60.5`, `CNAME www = abderrahimchouran.netlify.app`, `NS = ns1..ns4.geniousdns.com` — identical on all three |
+| TLS | `tls.connect` on 2026-11-14 | Let's Encrypt `CN=abderrahimchouran.ma`, SAN `+ www`, TLS 1.3, valid 2026-11-13 → 2027-02-11, auto-renew |
+| HTTPS enforcement | `curl -I http://…` on both hosts | `301` → `https://…`; `https://www` → `301` → `https://abderrahimchouran.ma/` |
+| Header delivery | every response | served from `dist/_headers`; `/_headers` itself answers `404` |
 
 ---
 
@@ -164,6 +169,8 @@ A static page must not ship a logger. Instead:
 | ~~C-3~~ | Optional group claims | Closed by the branch page itself: **85.78 %** theory and **82.38 %** practical success on the first attempt, 2022–2025. Shown in `#inscription` with the period, the NARSA-matched source and the 2026-10-25 update date. «منذ 1997» and «جهاز محاكاة» were not reused: published for the group, not verified for Nour 1 |
 | ~~P1-3~~* | Git `2.56.0.4` vs upstream `2.56.1` | Deferred by design (patch-only, winget manifest lag), not blocking |
 | ~~P2-5~~ | Stale `PATH` in the agent shell | Resolved by refreshing from the machine hive per call |
+| ~~D-3~~ | DNS at Genious.ma | Zone delegated to `ns1..ns4.geniousdns.com`; `A @ → 75.2.60.5`, `CNAME www → abderrahimchouran.netlify.app`; same answer from Cloudflare, Google and the ISP resolver (2026-11-14) |
+| ~~D-4~~ | Deploy `dist/` to Netlify + attach the apex + TLS | Project `abderrahimchouran` (ID `43a9606a-eb55-4204-b0d6-8db47c81c2ff`), latest deploy `6af7a5d3…`, apex live over HTTPS, `force_ssl: true` (2026-11-14) |
 
 \* kept visible until a `winget upgrade` run can pick the patch up.
 
@@ -171,8 +178,6 @@ A static page must not ship a logger. Instead:
 
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
-| D-3 | **user + agent** | DNS at Genious.ma. The domain answers **NXDOMAIN** even for `NS`/`SOA`: the zone is registered but **not delegated** (no nameservers published or not yet active). Once Genious shows the domain as active with its nameservers, add in the DNS zone: `A @ → 75.2.60.5` and `CNAME www → abderrahimchouran.netlify.app`, TTL 3600. Do **not** change nameservers, keep MX/TXT | `dig +short NS abderrahimchouran.ma` answers, then `A` returns `75.2.60.5` |
-| ~~D-4~~ | **agent** | Deploy `dist/` to Netlify + attach the apex | **Closed 2026-11-14**: site `abderrahimchouran` (ID `43a9606a-eb55-4204-b0d6-8db47c81c2ff`), deploy `6af79c3a…`, live, `custom_domain` + `www` alias attached |
 | C-4 | **user** | Exact registration documents for Nour 1. The page states only the universal three (ID, medical certificate, photos) and says the rest depends on the category and is confirmed by the office — no invented legal list | owner confirms or supplies the official list |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 

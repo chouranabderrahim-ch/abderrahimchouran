@@ -31,9 +31,13 @@ The site answers immediately on `https://<site-name>.netlify.app`.
 | Netlify account | Abderrahim Chouran `<chouran.abderrahim@gmail.com>`, team `abderrahim-chouran` |
 | Project | `abderrahimchouran` |
 | Project ID | `43a9606a-eb55-4204-b0d6-8db47c81c2ff` |
-| Live URL | <https://abderrahimchouran.netlify.app/> |
-| Custom domain | `abderrahimchouran.ma` (primary) + alias `www.abderrahimchouran.ma` |
+| Live URL | <https://abderrahimchouran.ma/> (apex, primary) |
+| Fallback URL | <https://abderrahimchouran.netlify.app/> (same deploy, stays reachable) |
+| Custom domain | `abderrahimchouran.ma` (primary) + alias `www.abderrahimchouran.ma` → 301 to the apex |
 | First deploy | `6af79c3a5ff7e74ce880f00c` |
+| Latest deploy | `6af7a5d3dfae1793b276392b` (adds `_headers`) |
+| TLS | Let's Encrypt, `CN=abderrahimchouran.ma`, SAN `+ www`, valid 2026-11-13 → **2027-02-11**, TLS 1.3, auto-renewed by Netlify |
+| HTTPS | **Force HTTPS on** (`force_ssl: true`): `http://` answers `301` to `https://` on both hosts |
 
 Redeploy with:
 
@@ -62,29 +66,46 @@ one is primary: choose the **apex** (canonical is `https://abderrahimchouran.ma/
 
 ## 4. DNS records at Genious.ma
 
-| Type | Name | Value | TTL |
-|---|---|---|---|
-| `A` | `@` | `75.2.60.5` | 3600 |
-| `CNAME` | `www` | `<site-name>.netlify.app` | 3600 |
+Configured and verified on 2026-11-14. The zone stays at Genious
+(`ns1..ns4.geniousdns.com`), nameservers were never moved.
 
-- If Genious offers `ALIAS` / `ANAME` / flattened `CNAME` at the apex, prefer it:
-  `@ → apex-loadbalancer.netlify.com`.
+| Type | Name | Value | TTL | State |
+|---|---|---|---|---|
+| `A` | `@` | `75.2.60.5` | 3600 | live |
+| `CNAME` | `www` | `abderrahimchouran.netlify.app` | 3600 | live |
+
+Netlify also publishes an IPv6 `AAAA` for the apex on its own side; nothing to add at Genious.
+
+- If Genious offers `ALIAS` / `ANAME` / flattened `CNAME` at the apex, it is slightly more
+  resilient than the `A` record: `@ → apex-loadbalancer.netlify.com`. Not required here.
 - Delete any pre-existing `A`/`CNAME` on `@` or `www` (parking pages), keep `MX` and `TXT`
   (email/verification) untouched.
-- Propagation: usually minutes, up to 24 h.
+- Propagation observed: under an hour. Confirmed identical answers from Cloudflare,
+  Google and the local ISP resolver.
 
 ## 5. Verify
 
 ```bash
-nslookup -type=A  abderrahimchouran.ma
-nslookup -type=CNAME www.abderrahimchouran.ma
-curl -sI https://abderrahimchouran.ma/ | grep -Ei 'HTTP/|content-security|x-content-type|strict-transport'
+nslookup -type=A     abderrahimchouran.ma        # 75.2.60.5
+nslookup -type=CNAME www.abderrahimchouran.ma    # abderrahimchouran.netlify.app
+curl -sI https://abderrahimchouran.ma/ | grep -Ei 'HTTP/|content-security|x-content-type|strict-transport|referrer|permissions'
+curl -sI https://www.abderrahimchouran.ma/       # 301 → https://abderrahimchouran.ma/
 curl -s  https://abderrahimchouran.ma/ | grep -c 'id="inscription"'
 ```
 
-Netlify issues the Let's Encrypt certificate as soon as DNS verifies, then enable
-**Force HTTPS**. The `CSP`, `X-Content-Type-Options`, `Referrer-Policy` and
-`Permissions-Policy` headers come from `netlify.toml` — no manual step.
+Netlify issued the Let's Encrypt certificate as soon as DNS verified and **Force HTTPS** is on.
+The `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+`Permissions-Policy` and the image `Cache-Control` come from the **`_headers`** file at the
+repo root, which `npm run dist` copies into `dist/`:
+
+```
+_headers  →  dist/_headers  →  response headers
+```
+
+Keeping the policy in the artifact (instead of `netlify.toml`) means a drag-and-drop deploy
+or a move to Cloudflare Pages keeps the same headers. `/_headers` itself is not served
+(Netlify answers `404`), and never duplicate the rules in `netlify.toml`: the header would
+be sent twice.
 
 ## 6. After the first deploy
 
