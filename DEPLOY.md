@@ -137,7 +137,25 @@ repo root → `npm run dist` copies any `google*.html` into `dist/` → redeploy
 
 Then submit `https://abderrahimchouran.ma/sitemap.xml` under *Indexing → Sitemaps*.
 
-## 7. After the first deploy
+## 7. Category media pipeline
+
+The four card photos come from the group site (`chouran.ma/assets/...`), are **downloaded once and
+committed** — no hotlinking, so the page never depends on another origin or a CSP exception. They are
+animated WebP (5–18 frames, 8–50 s loops). Each was re-encoded with `sharp` into three files:
+
+| File | Purpose |
+|---|---|
+| `cat-x.webp` (480×270) | desktop source, `srcset` 480w |
+| `cat-x-320.webp` (320×180) | phone source, `srcset` 320w |
+| `cat-x-still.webp` (480×270) | first frame, served via `<source media="(prefers-reduced-motion: reduce)">` |
+
+Reproduce with `sharp` (dev-only, not a project dependency): open the source with
+`{ animated: true }`, resize to the target width, then write with
+`webp({ quality: 42, effort: 6, loop: 0, delay })`. Frames are decimated on the two long clips
+(every 2nd or 3rd) and their delays summed, so the loop duration matches the original. Result:
+702 KB of animated data on desktop, 351 KB on mobile, both lazy-loaded.
+
+## 8. After the first deploy
 
 - Canonical URL is already on the apex everywhere (`index.html`, JSON-LD, OG).
 - www → apex redirect is configured by Netlify because the apex is primary.
