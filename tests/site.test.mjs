@@ -182,22 +182,34 @@ test("search console: the Google verification meta is the last element in <head>
   assert.equal((html.match(/google-site-verification/g) || []).length, 1, "tag duplicated");
 });
 
-test("branding: institutional logo and category illustrations are real files", () => {
+test("branding: institutional logo and real category photos are wired as files", () => {
   assert.equal((html.match(/src="assets\/img\/logo-chouran\.svg"/g) || []).length, 2, "logo must render in header and footer");
   assert.equal(ld.logo, `${DOMAIN}assets/img/logo-chouran.svg`);
   assert.match(html, /<link rel="apple-touch-icon" href="assets\/img\/apple-touch-icon\.png">/);
 
   for (const cat of ["a", "b", "c", "ec"]) {
-    const img = html.match(new RegExp(`<img src="assets/img/cat-${cat}\\.svg"[^>]*>`));
-    assert.ok(img, `category image ${cat} not mapped`);
-    assert.match(img[0], /alt="[^"]+"/, `category image ${cat} needs alt text`);
-    assert.match(img[0], /width="640" height="400"/, `category image ${cat} needs intrinsic size`);
+    const img = html.match(new RegExp(`<img src="assets/img/cat-${cat}\\.webp"[^>]*>`));
+    assert.ok(img, `category photo ${cat} not mapped`);
+    assert.match(img[0], /alt="[^"]*شوران[^"]*"/, `category photo ${cat} needs a descriptive alt`);
+    assert.match(img[0], /width="480" height="270"/, `category photo ${cat} needs intrinsic size`);
+    assert.match(img[0], /srcset="assets\/img\/cat-\w+-320\.webp 320w, assets\/img\/cat-\w+\.webp 480w"/);
+    assert.match(img[0], /sizes="\(min-width: 640px\) 476px, 300px"/);
     assert.match(img[0], /loading="lazy"/);
+
+    // reduced-motion users get the still frame instead of the animation
+    assert.match(
+      html,
+      new RegExp(`<source media="\\(prefers-reduced-motion: reduce\\)" srcset="assets/img/cat-${cat}-still\\.webp">`),
+    );
+    assert.ok(!html.includes(`assets/img/cat-${cat}.svg`), `cartoon asset cat-${cat}.svg still referenced`);
   }
 
   // every local asset the document points at exists in the repo, so nothing 404s in prod
-  const local = new Set([...html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)].map((m) => m[1]));
-  assert.ok(local.size >= 8, `expected the asset set, found ${local.size}`);
+  const local = new Set([
+    ...[...html.matchAll(/(?:src|href)="(assets\/[^"]+)"/g)].map((m) => m[1]),
+    ...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(",").map((s) => s.trim().split(" ")[0])),
+  ]);
+  assert.ok(local.size >= 12, `expected the asset set, found ${local.size}`);
   for (const src of local) assert.ok(existsSync(join(root, src)), `missing asset: ${src}`);
 });
 
