@@ -18,15 +18,15 @@ Versions verified against the registry/distribution on 2026-11-13, not from memo
 | Layer | Choice | Version | Why |
 |---|---|---|---|
 | Markup | HTML5, single document, `lang="ar"` `dir="rtl"` | — | One page, no routing, no template engine |
-| Styling | Tailwind CSS (**compiled**, not the CDN) | `4.3.5` (`latest`, not deprecated) | CDN build is dev-only; compiled output is 31.6 KB raw / **6.12 KB gzip** |
-| Behaviour | Vanilla JS, IIFE, no globals | ES2020 | 4 KB raw / **1.69 KB gzip**; no framework, no hydration |
+| Styling | Tailwind CSS (**compiled**, not the CDN) | `4.3.5` (`latest`, not deprecated) | CDN build is dev-only; compiled output is 36.5 KB raw / **6.70 KB gzip** |
+| Behaviour | Vanilla JS, IIFE, no globals | ES2020 | 3.9 KB raw / **1.65 KB gzip**; no framework, no hydration |
 | Build | `@tailwindcss/cli` via `npm run build` | `4.3.5` | Three scripts: `dev` (watch + minify), `build` (minify), `test` |
-| Tests | `node --test` (built-in runner) | Node `26.13.1` | **16 contract tests**, 0 test dependencies |
+| Tests | `node --test` (built-in runner) | Node `26.13.1` | **21 contract tests**, 0 test dependencies |
 | Hosting | Netlify (static CDN, free tier) | — | `dist/` artifact only; TLS via Let's Encrypt, `force_ssl` on, no server runtime |
 | DNS | Genious.ma (`ns1..ns4.geniousdns.com`) | — | apex `A 75.2.60.5` + `www` `CNAME`; nameservers never moved |
 | Runtime | Node.js | `26.13.1` LTS "Lithium" | Build-time only; the page needs no Node at runtime |
 | npm | — | `11.20.0` | Bundled with Node 26; npm 12.x deliberately deferred |
-| Type | IBM Plex Sans Arabic 400/500/600/700 | Google Fonts, `display=swap` | Professional Arabic face, `preconnect` + system fallback |
+| Type | IBM Plex Sans Arabic 400/500/600/700 | self-hosted woff2, `display=swap` | Arabic + Latin subsets in `assets/fonts/` (8 files, **251 KB** total, 2 preloaded). No Google Fonts request: that stylesheet was the single render-blocking dependency at **875 ms** |
 | Media | YouTube embeds + Google Maps embed | — | 6 real videos, 1 map, both lazy |
 
 **Runtime dependencies: 0.** Dev dependencies: 2 (`tailwindcss`, `@tailwindcss/cli`).
@@ -67,22 +67,25 @@ blog, language switcher, dark mode, newsletter, booking calendar.
 ## [ARCHITECTURE]
 
 ```
-index.html                 ← the whole page: 6 sections, semantic landmarks (51.6 KB raw / 9.93 KB gzip)
-src/input.css              ← @theme tokens + component classes; the only file you design in
+index.html                 ← the whole page: 7 sections, semantic landmarks (77.6 KB raw / 13.36 KB gzip)
+src/input.css              ← @font-face (8 subsets) + @theme tokens + component classes; the only file you design in
 assets/css/site.css        ← build output (minified). Never edited by hand.
                              `npm run dev` and `npm run build` both pass `--minify`, so the
                              watcher can never overwrite the tracked file with a bigger,
                              unminified build (this actually happened once and was fixed).
-assets/js/main.js          ← 5 behaviours, 4 KB, no dependencies
-assets/img/favicon.svg     ← steering-wheel mark on navy
-assets/img/og-cover.png    ← 1200×630 social card, captured from the live hero (141 KB)
-_headers                   ← CSP + security headers + image cache; copied verbatim into dist/
+assets/fonts/*.woff2       ← 8 self-hosted IBM Plex Sans Arabic subsets, 251 KB (400 + 700 arabic preloaded)
+assets/js/main.js          ← 5 behaviours, 3.9 KB, no dependencies
+assets/img/favicon.svg     ← steering-wheel mark on navy (+ favicon-32.png, favicon.ico, logo-512.png)
+assets/img/og-cover.png    ← 1200×630 social card (141 KB)
+assets/img/yt-*.webp       ← 6 self-hosted 480×270 video posters, 141 KB total
+assets/img/branch-*.webp   ← 3 branch photographs at 800 + 480 (3:2 crop), 177 KB total
+_headers                   ← CSP + security headers + font/image cache; copied verbatim into dist/
+_redirects                 ← `/index.html → /` (301), so one document has one URL
 netlify.toml               ← build only: publish dir, command, Node version
-scripts/make-dist.mjs      ← assembles dist/: index + assets + robots + sitemap + _headers
-robots.txt / sitemap.xml   ← single-URL sitemap pointing at the canonical apex
+scripts/make-dist.mjs      ← assembles dist/: page + assets + robots + sitemap (lastmod stamped) + headers + redirects + root /favicon.ico
+robots.txt / sitemap.xml   ← single-URL sitemap with the image extension, `lastmod` stamped at build time
 DEPLOY.md                  ← runbook: build → Netlify → DNS at Genious → TLS → verify
-tests/site.test.mjs        ← 16 contract tests: domain, identity, categories, branding, facade, a11y, deploy
-package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
+tests/site.test.mjs        ← 21 contract tests: domain, identity, names, snippet, categories, branding, facade, a11y, deploy
 package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 PROJECT_MAP.md             ← this file
 ```
@@ -102,7 +105,7 @@ Rules actually applied:
    No `left/right` overrides, no `rtl:` patch classes.
 4. **Progressive enhancement.** Every WhatsApp link works without JS (`wa.me/<number>`);
    JS only appends the prefilled message. The page renders fully with JS disabled.
-5. **Performance is structural, not a plugin.** Zero JS libraries; CSS 6.12 KB gzip;
+5. **Performance is structural, not a plugin.** Zero JS libraries; CSS 6.70 KB gzip;
    below-the-fold images `loading="lazy"`; YouTube is a **facade** — 0 iframes until click.
 6. **Identity changes are guarded by tests, not by memory.** `npm test` asserts the domain,
    the branch name, the A/B/C/EC categories, the address, the two phone numbers and the
@@ -136,15 +139,15 @@ A static page must not ship a logger. Instead:
 | Headings | DOM order | 1 × H1, 5 × H2, 4 × H3 |
 | Links | `tel:` ×5, `wa.me` ×5 (prefilled), maps ×1, channel ×1 | all correct; `target=_blank` all `rel="noopener"` |
 | A11y basics | skip link, 3 nav landmarks, iframe titles, `aria-expanded`, alt coverage | pass |
-| CSS budget | gzip | **6.12 KB** (target < 10 KB) |
-| Contract tests | `npm test` (node:test) | **13/13 pass**; red first — 4 failing before the edit |
+| CSS budget | gzip | **6.70 KB** (target < 10 KB) |
+| Contract tests | `npm test` (node:test) | **21/21 pass**; red first — 2 failing before the edits (font rule, graph helper) |
 | Breakpoints | 320 / 390 / 768 / 1024 / 1440, `scrollWidth − clientWidth` | **0 px** at all five |
 | Desktop nav | 5 links vs brand/WhatsApp rects, 768 → 1440 | no overlap, mobile menu stays hidden |
 | Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
 | Branch exclusivity | grep for the other three branches | **0 hits** |
 | Social card | re-captured from the new hero | 1200×630, **141 KB** |
-| Deploy artifact | `npm run dist` | **9 files, 235 KB** — no `node_modules`, no tests |
-| Production CSP | `dist/` served with the production headers in headless Chrome | **0 violations**; fonts 16 loaded, images 7/7, map + YouTube facade work |
+| Deploy artifact | `npm run dist` | **48 files, 2,072 KB** — no `node_modules`, no tests |
+| Production CSP | `dist/` served with the production headers in headless Chrome | **0 violations**; fonts 8/8 loaded, images 16/16, map + YouTube facade work |
 | Live deploy | `HEAD https://abderrahimchouran.ma/` on 2026-11-14 | **200**, all 7 headers, single CSP, HSTS `max-age=31536000`, canonical on the apex |
 | Live page | headless Chrome against the apex | title/h1/dir/lang OK, fonts loaded, **7/7 images**, map + 6-section nav OK, WhatsApp prefilled, YouTube facade swaps to `youtube-nocookie`, `year=2026` |
 | CSP on the live page | `Log.entryAdded` source `security` | **0 violations from our document**; the only 2 come from `about:srcdoc`, i.e. Netlify's mandatory injected badge iframe (its 35 KB HUD cannot be removed on Free: `422 Removing the Netlify badge is not available on this plan`) |
@@ -161,6 +164,18 @@ A static page must not ship a logger. Instead:
 | Search Console tag | `meta[name=google-site-verification]` | injected as the last element before `</head>`, value `Wj4FJJFdbfouXnGcGGt3e0oTBSlvm_xb9HAWY_h9UYc`; exactly one occurrence, covered by a test |
 | Netlify badge — runtime | 3 alternating runs, cache cleared | +2 requests and **+22 KB** transfer (286 → 308 KB), 110 ms script; LCP/CLS medians overlap run-to-run noise (LCP 400 ms vs 1436 ms across samples), i.e. **no measurable rendering penalty** |
 | Netlify badge — interaction | `elementFromPoint` inside the fixed 216×92 box | returns the page element underneath, not the iframe: the badge does not intercept clicks |
+| Name coverage | counted in rendered text + JSON-LD (2026-11-15) | `عبد الرحيم شوران` 7 · `شوران عبد الرحيم` 1 · `عبدالرحيم شوران` 1 · `شوران عبدالرحيم` 1 · `Abderrahim Chouran` 2 · `Chouran Abderrahim` 1 — the audit baseline was 7 / 0 / 0 / 0 / 0 / 0 |
+| Structured data | `@graph` parsed by `npm test` and in the live HTML | 3 nodes (`DrivingSchool`, `Person`, `WebSite`) linked by `@id`; 5 `alternateName` on the person, 4 on the school; 2 `sameAs` each; 2 `contactPoint`; 4 A/B/C/EC courses; `addressRegion`; `areaServed` as City + AdministrativeArea; logo **512×512** (Google needs ≥ 112) |
+| Latin identity | visible `<p lang="fr" dir="ltr">` in the hero card, `<span lang="fr" dir="ltr">` in the footer | `Abderrahim Chouran · Chouran Abderrahim` and `Abderrahim Chouran — Auto-école Nour 1, Tamesna`; same strings declared in the schema, no cloaking |
+| Snippet budget | `<title>` / description measured on the built page | title **52** chars, description **128** chars (was 66 / 180); `robots` carries `max-image-preview:large` |
+| Self-hosted fonts | build + headless Chrome (`document.fonts`) | 8 woff2, 251 KB; 400 + 700 arabic preloaded with `crossorigin`; `fonts.check()` true for arabic 400 and latin 700; the 875 ms Google Fonts stylesheet is off the critical path |
+| Self-hosted posters | headless Chrome, `currentSrc` | 6 × `yt-*.webp` at 480×270, 141 KB total, **0 requests to `i.ytimg.com`** (was 6 requests / 203 KB) |
+| Branch gallery | `#branch` at 320/390/768/1024/1440 px | 3 photographs, `srcset` 480/800, descriptive alt, `loading="lazy"`, **0 px** overflow at all five widths |
+| Duplicate URL + favicon | live `HEAD /index.html`, `GET /favicon.ico` | `/index.html` → **301 → /**; `/favicon.ico` is now served at the root (was 404) |
+| Sitemap freshness | `npm run dist` | `lastmod` stamped from the build date (2026-11-15); image sitemap extension declares the 4 key images |
+| Post-change CSP | local `dist/` with production headers | **0 console errors, 0 failed requests**, 8/8 fonts and 16/16 images loaded |
+| Lighthouse after (mobile lab) | 6 runs of the same build, 2026-11-15 | FCP **median 2.0 s** (was 3.8 s), LCP **median 3.58 s** (was 3.90 s), CLS **0** (was 0.015), third-party origins **0** (was 3). The lab score is noisy on this machine (54–82 across runs) because removing the 875 ms render-blocking stylesheet makes the first paint ~1.8 s earlier: the page's own style/layout work now lands **after** FCP and is counted as TBT (445–2 905 ms) instead of being hidden behind the blocked paint. The layout work is unchanged in size, and INP — the interaction metric that replaced FID — is untouched |
+| `content-visibility: auto` | tested on every `.section`, then reverted | it cut render work but broke deep links: with only an intrinsic-size estimate, `#formation` and `#contact` landed 600–1 800 px off, and the scrollbar height was wrong until each section had been rendered once. Anchor navigation matters more than the lab score, so it was removed |
 
 ---
 

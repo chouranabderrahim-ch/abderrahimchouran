@@ -8,10 +8,13 @@ disturbed).
 
 ```bash
 npm run dist      # build CSS → assemble ./dist
-npm test          # 13 contract tests, must stay green
+npm test          # 21 contract tests, must stay green
 ```
 
-`dist/` contains exactly: `index.html`, `assets/`, `robots.txt`, `sitemap.xml`.
+`dist/` contains exactly: `index.html`, `assets/` (CSS, JS, fonts, images), `robots.txt`,
+`sitemap.xml`, `_headers`, `_redirects`, and a root `favicon.ico` copied from `assets/img/`.
+The sitemap's `lastmod` is stamped with the build date by `scripts/make-dist.mjs`, so it can
+never go stale.
 
 ## 2. Publish
 
@@ -24,7 +27,7 @@ Either:
 
 The site answers immediately on `https://<site-name>.netlify.app`.
 
-### This project (done 2026-11-14)
+### This project (done 2026-11-14, technical-SEO pass 2026-11-15)
 
 | Field | Value |
 |---|---|
@@ -35,7 +38,7 @@ The site answers immediately on `https://<site-name>.netlify.app`.
 | Fallback URL | <https://abderrahimchouran.netlify.app/> (same deploy, stays reachable) |
 | Custom domain | `abderrahimchouran.ma` (primary) + alias `www.abderrahimchouran.ma` → 301 to the apex |
 | First deploy | `6af79c3a5ff7e74ce880f00c` |
-| Latest deploy | `6af7a5d3dfae1793b276392b` (adds `_headers`) |
+| Latest deploy | `6af96853ec70ff5fd7b07e02` (schema `@graph`, self-hosted fonts, branch gallery, `_redirects`, root `favicon.ico`) |
 | TLS | Let's Encrypt, `CN=abderrahimchouran.ma`, SAN `+ www`, valid 2026-11-13 → **2027-02-11**, TLS 1.3, auto-renewed by Netlify |
 | HTTPS | **Force HTTPS on** (`force_ssl: true`): `http://` answers `301` to `https://` on both hosts |
 
@@ -43,8 +46,11 @@ Redeploy with:
 
 ```bash
 npm run dist
-npx netlify-cli deploy --prod --dir=dist --site=43a9606a-eb55-4204-b0d6-8db47c81c2ff
+npx netlify-cli deploy --prod --no-build --dir=dist --site=43a9606a-eb55-4204-b0d6-8db47c81c2ff
 ```
+
+`--no-build` ships the `dist/` you just built, byte for byte. Without it the CLI can re-run the
+`netlify.toml` build command and upload a second, differently-timestamped artifact.
 
 **Access wall.** A newly created Credit-based Free project ships with team SSO on
 (`sso_login: true`), so the public URL answers `401` + a redirect to `app.netlify.com/edge-access`.
@@ -90,12 +96,14 @@ nslookup -type=A     abderrahimchouran.ma        # 75.2.60.5
 nslookup -type=CNAME www.abderrahimchouran.ma    # abderrahimchouran.netlify.app
 curl -sI https://abderrahimchouran.ma/ | grep -Ei 'HTTP/|content-security|x-content-type|strict-transport|referrer|permissions'
 curl -sI https://www.abderrahimchouran.ma/       # 301 → https://abderrahimchouran.ma/
+curl -sI https://abderrahimchouran.ma/index.html # 301 → / (from _redirects)
+curl -sI https://abderrahimchouran.ma/favicon.ico # 200 image/x-icon
 curl -s  https://abderrahimchouran.ma/ | grep -c 'id="inscription"'
 ```
 
 Netlify issued the Let's Encrypt certificate as soon as DNS verified and **Force HTTPS** is on.
 The `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
-`Permissions-Policy` and the image `Cache-Control` come from the **`_headers`** file at the
+`Permissions-Policy` and the font/image `Cache-Control` come from the **`_headers`** file at the
 repo root, which `npm run dist` copies into `dist/`:
 
 ```
@@ -154,6 +162,20 @@ Reproduce with `sharp` (dev-only, not a project dependency): open the source wit
 `webp({ quality: 42, effort: 6, loop: 0, delay })`. Frames are decimated on the two long clips
 (every 2nd or 3rd) and their delays summed, so the loop duration matches the original. Result:
 702 KB of animated data on desktop, 351 KB on mobile, both lazy-loaded.
+
+### Fonts, video posters and branch photos
+
+Added 2026-11-15; nothing here needs a third-party origin at runtime.
+
+| Asset | Source | Output |
+|---|---|---|
+| `assets/fonts/ibm-plex-sans-arabic-{400,500,600,700}-{arabic,latin}.woff2` | Google Fonts CSS (Chrome UA, `display=swap`) | 8 files, **251 KB**; `@font-face` lives in `src/input.css`, 400 + 700 arabic are preloaded with `crossorigin`; `_headers` gives `/assets/fonts/*` one year `immutable` |
+| `assets/img/yt-<videoId>.webp` | `i.ytimg.com/vi/<id>/hqdefault.jpg` | 6 posters, centre-cropped 4:3 → **480×270**, 141 KB total (was 6 requests / 203 KB across a third-party origin) |
+| `assets/img/branch-{facade,theory,computer}-{800,480}.webp` | `chouran.ma/assets/annour-photo-5`, `annour-photo-4`, `annour-edited-6` | 3 photographs, uniform 3:2 crop, 800 + 480 widths, 177 KB total, `loading="lazy"` in `#branch` |
+
+The CSS therefore needs no browser-visible host: `style-src 'self'`, `font-src 'self'` and
+`img-src 'self' data:` in `_headers`. Only `frame-src` keeps a remote origin (the map and the
+click-to-load YouTube embed).
 
 ## 8. After the first deploy
 

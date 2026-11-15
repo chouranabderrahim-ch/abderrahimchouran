@@ -3,20 +3,26 @@
 # policy travels with the files even on a drag-and-drop deploy. Cloudflare Pages
 # understands the same format; keep it as the single source of truth.
 #
-# CSP origins, one per feature:
-#   fonts.googleapis.com / fonts.gstatic.com -> Google Fonts stylesheet + font files
-#   i.ytimg.com                              -> YouTube thumbnails behind the facade
-#   www.google.com                           -> Google Maps embed
-#   www.youtube-nocookie.com                 -> video embed, loaded only after a click
+# Everything the page needs is served from this origin: the fonts, the video
+# posters and every photograph are self-hosted. The only third-party origins left
+# are the two embeds:
+#   www.google.com           -> Google Maps embed
+#   www.youtube-nocookie.com -> video embed, loaded only after a click
 
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.google.com https://www.youtube-nocookie.com; connect-src 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; frame-src https://www.google.com https://www.youtube-nocookie.com; connect-src 'self'; upgrade-insecure-requests
 
-# Media never changes in place: the portrait, the social card and the favicon are
-# replaced, not edited, so a week of caching is safe.
+# Fonts are content-addressed by weight + subset name and never edited in place:
+# a new family version ships under a new filename, so a year of immutable caching
+# is safe.
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Media never changes in place: the portrait, the social card, the favicons and
+# the branch photographs are replaced, not edited, so a week of caching is safe.
 /assets/img/*
   Cache-Control: public, max-age=604800

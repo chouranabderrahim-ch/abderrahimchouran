@@ -17,6 +17,17 @@ const DOMAIN = "https://abderrahimchouran.ma/";
 const ld = JSON.parse(
   html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
 );
+/* The schema ships as a single `@graph`: resolve a node by its @type. */
+const graph = ld["@graph"];
+assert.ok(Array.isArray(graph), "JSON-LD must be an @graph");
+const node = (type) => {
+  const found = graph.find((entry) => entry["@type"] === type);
+  assert.ok(found, `JSON-LD node ${type} is missing`);
+  return found;
+};
+const school = node("DrivingSchool");
+const person = node("Person");
+const website = node("WebSite");
 const meta = (key) => {
   const m = html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`));
   return m ? m[1] : null;
@@ -31,8 +42,14 @@ test("domain: canonical, og:url and JSON-LD all point at the official personal d
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
   assert.equal(canonical, DOMAIN);
   assert.equal(meta("og:url"), DOMAIN);
-  assert.equal(ld.url, DOMAIN);
-  assert.equal(ld["@type"], "DrivingSchool");
+  assert.equal(school.url, DOMAIN);
+  assert.equal(school["@type"], "DrivingSchool");
+  assert.equal(website.url, DOMAIN);
+  assert.deepEqual(
+    graph.map((entry) => entry["@type"]).sort(),
+    ["DrivingSchool", "Person", "WebSite"],
+    "one route plus the person and the site itself",
+  );
 });
 
 test("domain: social images are absolute and live on the same domain", () => {
@@ -41,7 +58,7 @@ test("domain: social images are absolute and live on the same domain", () => {
     assert.ok(value.startsWith(DOMAIN), `${key} must be absolute on ${DOMAIN}`);
     assert.match(value, /og-cover\.png$/);
   }
-  assert.equal(ld.image, meta("og:image"));
+  assert.equal(school.image[0], meta("og:image"));
 });
 
 test("no leftovers from the old hosting path or the group branches", () => {
@@ -72,11 +89,18 @@ test("branch facts: full address, two phone numbers, verified coordinates", () =
   assert.ok(html.includes("الشقة رقم 01"), "apartment number missing");
   assert.ok(html.includes("إقامة النور 1"));
   assert.ok(html.includes("تامسنا 12200"));
-  assert.equal(ld.address.streetAddress.includes("الشقة رقم 01"), true);
-  assert.equal(ld.address.postalCode, "12200");
-  assert.equal(ld.telephone, "+212661539712");
-  assert.equal(ld.geo.latitude, 33.8458269);
-  assert.equal(ld.geo.longitude, -6.9393279);
+  assert.equal(school.address.streetAddress.includes("الشقة رقم 01"), true);
+  assert.equal(school.address.addressRegion, "الرباط-سلا-القنيطرة");
+  assert.equal(school.address.postalCode, "12200");
+  assert.equal(school.telephone, "+212661539712");
+  assert.equal(school.geo.latitude, 33.8458269);
+  assert.equal(school.geo.longitude, -6.9393279);
+  assert.ok(school.areaServed.some((area) => area.name === "تامسنا"));
+  assert.deepEqual(
+    school.contactPoint.map((point) => point.telephone).sort(),
+    ["+212537480404", "+212661539712"],
+    "both branch lines must be declared",
+  );
   assert.ok(html.includes("tel:+212537480404"));
   assert.ok(html.includes("tel:+212661539712"));
 });
@@ -110,12 +134,100 @@ test("video facade: six lessons, zero YouTube iframes before a click", () => {
   assert.ok(js.includes("youtube-nocookie.com/embed/"));
 });
 
+test("video facade: every poster is a self-hosted WebP, no third-party image origin", () => {
+  const posters = ["wTTI2JJ82Ww", "nr3ORjloQUY", "vQs1nDiSxnU", "tQ9YegM73o4", "S4UI5p6Ot94", "pL7KdX5yMdE"];
+  for (const id of posters) {
+    const img = html.match(new RegExp(`<img src="assets/img/yt-${id}\\.webp"[^>]*>`));
+    assert.ok(img, `poster ${id} is not self-hosted`);
+    assert.match(img[0], /width="480" height="270"/, `poster ${id} needs a 16:9 intrinsic size`);
+    assert.match(img[0], /loading="lazy"/, `poster ${id} must stay lazy`);
+    assert.match(img[0], /alt=""/, `poster ${id} is decorative: the button label names the lesson`);
+  }
+  assert.ok(!html.includes("i.ytimg.com"), "remote thumbnail origin still referenced");
+});
+
+test("branch gallery: three self-hosted photos with descriptive alt text", () => {
+  const gallery = section("branch");
+  assert.equal((gallery.match(/<img /g) || []).length, 3);
+  for (const name of ["facade", "theory", "computer"]) {
+    assert.match(gallery, new RegExp(`src="assets/img/branch-${name}-800\\.webp"`));
+    assert.match(
+      gallery,
+      new RegExp(`srcset="assets/img/branch-${name}-480\\.webp 480w, assets/img/branch-${name}-800\\.webp 800w"`),
+    );
+  }
+  const alts = [...gallery.matchAll(/alt="([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(alts.length, 3);
+  for (const alt of alts) assert.ok(alt.length > 20, `alt text too thin: ${alt}`);
+  assert.match(gallery, /maps\.app\.goo\.gl/);
+});
+
+test("fonts: self-hosted and preloaded, Google Fonts off the critical path", () => {
+  assert.ok(!html.includes("fonts.googleapis.com"), "render-blocking Google Fonts stylesheet still linked");
+  assert.ok(!html.includes("fonts.gstatic.com"));
+  assert.equal((html.match(/rel="preload" href="assets\/fonts\//g) || []).length, 2);
+  for (const weight of ["400", "500", "600", "700"]) {
+    for (const subset of ["arabic", "latin"]) {
+      const name = `ibm-plex-sans-arabic-${weight}-${subset}.woff2`;
+      const file = `assets/fonts/${name}`;
+      assert.ok(existsSync(join(root, file)), `missing font file ${file}`);
+      /* the minifier drops the optional quotes around the url() */
+      assert.match(css, new RegExp(`url\\(["']?\\.\\./fonts/${name.replace(/\./g, "\\.")}["']?\\)`), `no @font-face rule for ${file}`);
+    }
+  }
+});
+
 test("SEO/schema: founder, map, channel and Arabic name are declared", () => {
-  assert.equal(ld.founder.name, "عبد الرحيم شوران");
-  assert.match(ld.founder.jobTitle, /مدير/);
-  assert.ok(ld.sameAs.some((url) => url.includes("youtube.com/@ChouranAbderrahim")));
-  assert.ok(ld.hasMap.includes("maps.app.goo.gl"));
-  assert.ok(ld.address.addressCountry === "MA");
+  assert.equal(school.founder["@id"], person["@id"], "founder must link to the person node");
+  assert.equal(person.worksFor["@id"], school["@id"]);
+  assert.equal(person.name, "عبد الرحيم شوران");
+  assert.match(person.jobTitle, /مدير/);
+  assert.ok(school.sameAs.some((url) => url.includes("youtube.com/@ChouranAbderrahim")));
+  assert.ok(school.sameAs.some((url) => url.includes("facebook.com/ChouranAbderrahim")));
+  assert.ok(person.sameAs.some((url) => url.includes("youtube.com/@ChouranAbderrahim")));
+  assert.ok(school.hasMap.includes("maps.app.goo.gl"));
+  assert.ok(school.address.addressCountry === "MA");
+  assert.equal(website.publisher["@id"], person["@id"]);
+  assert.equal(website.inLanguage, "ar");
+  assert.equal(school.hasOfferCatalog.itemListElement.length, 4, "A/B/C/EC must be listed");
+});
+
+test("names: every Latin and reordered Arabic variant Google must match is published", () => {
+  /* Real text, not only schema: Google matches queries against visible content. */
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
+
+  const visible = [
+    "عبد الرحيم شوران",
+    "شوران عبد الرحيم",
+    "عبدالرحيم شوران",
+    "شوران عبدالرحيم",
+    "Abderrahim Chouran",
+    "Chouran Abderrahim",
+  ];
+  for (const variant of visible) assert.ok(text.includes(variant), `missing visible name: ${variant}`);
+
+  const declared = [person.name, ...person.alternateName, ...school.alternateName];
+  for (const variant of visible) assert.ok(declared.includes(variant), `missing schema name: ${variant}`);
+
+  /* Google Business Profile spells the school in Latin; keep it aligned. */
+  assert.ok(school.alternateName.includes("Auto Ecole Chouran"));
+  assert.match(html, /<p lang="fr" dir="ltr"[^>]*>Abderrahim Chouran · Chouran Abderrahim<\/p>/);
+  assert.match(html, /<span lang="fr" dir="ltr"[^>]*>Abderrahim Chouran — Auto-école Nour 1, Tamesna<\/span>/);
+});
+
+test("snippet: title within 60 characters, description within 155, big image previews", () => {
+  const title = html.match(/<title>([^<]+)<\/title>/)[1];
+  const description = meta("description");
+  assert.ok(title.length <= 60, `title is ${title.length} characters`);
+  assert.ok(description.length <= 155, `description is ${description.length} characters`);
+  assert.match(title, /عبد الرحيم شوران/);
+  assert.match(description, /شوران/);
+  assert.match(meta("robots"), /max-image-preview:large/);
+  assert.equal(meta("og:image:type"), "image/png");
+  assert.ok(meta("twitter:title").includes("عبد الرحيم شوران"));
 });
 
 test("accessibility and hygiene: RTL, one H1, skip link, no placeholders", () => {
@@ -184,8 +296,11 @@ test("search console: the Google verification meta is the last element in <head>
 
 test("branding: institutional logo and real category photos are wired as files", () => {
   assert.equal((html.match(/src="assets\/img\/logo-chouran\.svg"/g) || []).length, 2, "logo must render in header and footer");
-  assert.equal(ld.logo, `${DOMAIN}assets/img/logo-chouran.svg`);
+  assert.equal(school.logo.url, `${DOMAIN}assets/img/logo-512.png`);
+  assert.ok(school.logo.width >= 112 && school.logo.height >= 112, "Google needs a logo of at least 112px");
   assert.match(html, /<link rel="apple-touch-icon" href="assets\/img\/apple-touch-icon\.png">/);
+  assert.match(html, /<link rel="icon" href="assets\/img\/favicon-32\.png" type="image\/png" sizes="32x32">/);
+  assert.match(html, /<link rel="icon" href="assets\/img\/favicon\.ico" sizes="any">/);
 
   for (const cat of ["a", "b", "c", "ec"]) {
     const img = html.match(new RegExp(`<img src="assets/img/cat-${cat}\\.webp"[^>]*>`));
@@ -225,14 +340,26 @@ test("deployment: _headers ships the security policy, robots and sitemap", () =>
   assert.match(headers, /X-Content-Type-Options: nosniff/);
   assert.match(headers, /X-Frame-Options: SAMEORIGIN/);
   assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/);
+  assert.match(headers, /style-src 'self';/);
+  assert.match(headers, /font-src 'self';/);
+  assert.match(headers, /img-src 'self' data:;/);
+  assert.ok(!headers.includes("fonts.googleapis.com"), "Google Fonts no longer needs a CSP origin");
+  assert.ok(!headers.includes("i.ytimg.com"), "posters are self-hosted now");
   assert.match(headers, /frame-src https:\/\/www\.google\.com https:\/\/www\.youtube-nocookie\.com/);
   assert.match(headers, /upgrade-insecure-requests/);
   assert.match(headers, /\/assets\/img\/\*[\s\S]*Cache-Control: public, max-age=604800/);
+  assert.match(headers, /\/assets\/fonts\/\*[\s\S]*Cache-Control: public, max-age=31536000, immutable/);
   assert.match(read("scripts/make-dist.mjs"), /"_headers"/);
   assert.match(read("scripts/make-dist.mjs"), /google\[a-z0-9\]\+\\\.html/, "verification files must ship");
+  assert.match(read("scripts/make-dist.mjs"), /lastmod/, "the sitemap lastmod must be stamped at build time");
+  assert.match(read("scripts/make-dist.mjs"), /"_redirects"/);
+  assert.match(read("scripts/make-dist.mjs"), /favicon\.ico/, "the root /favicon.ico must ship");
+  assert.match(read("_redirects"), /^\/index\.html\s+\/\s+301!$/m, "duplicate /index.html must 301 to /");
 
   assert.match(read("robots.txt"), /Sitemap: https:\/\/abderrahimchouran\.ma\/sitemap\.xml/);
   assert.match(read("sitemap.xml"), /<loc>https:\/\/abderrahimchouran\.ma\/<\/loc>/);
+  assert.match(read("sitemap.xml"), /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
+  assert.match(read("sitemap.xml"), /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
 
   const pkg = JSON.parse(read("package.json"));
   assert.match(pkg.scripts.dist, /make-dist\.mjs/);

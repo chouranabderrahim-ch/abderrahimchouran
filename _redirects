@@ -1,0 +1,3 @@
+# One canonical URL per page. `/index.html` serves the same bytes as `/`, so it
+# becomes a permanent redirect instead of a duplicate document.
+/index.html  /  301!
