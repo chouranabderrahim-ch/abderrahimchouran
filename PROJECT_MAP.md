@@ -3,9 +3,9 @@
 Product: **personal official site** — Abderrahim Chouran, directeur & moniteur de conduite,
 مؤسسة شوران لتعليم السياقة — فرع النور 1 (شوران النور), تامسنا, Morocco.
 Domain: **https://abderrahimchouran.ma/** — live, TLS + Force HTTPS on, DNS at Genious.
-Live now: **https://abderrahimchouran.ma/** (HTTP 200, production CSP, 0 violations from the page).
+Live now: **https://abderrahimchouran.ma/** (HTTP 200, HTTP/2, production CSP, TLS 1.3, v3 deployed 2026-11-16).
 Repo: `C:\Users\HP\Documents\Projet par défaut` · branch `main`
-Spec received: 2026-11-13 · v2 (personal domain + registration) shipped 2026-11-13 · v3 (French page, verified Schema.org, GBP hours/socials) built 2026-11-16 · Status: **`BUILT + TESTED — v2 still live, v3 awaiting deploy authorization`**
+Spec received: 2026-11-13 · v2 (personal domain + registration) shipped 2026-11-13 · v3 (French page, valid Schema.org, GBP hours/socials, W3C-valid markup) **shipped 2026-11-16** · Status: **`LIVE — deploy `6afabc46ae75cc030062d29c``**
 
 Two documents, one goal: a WhatsApp message or a phone call. `/` serves Arabic (`dir="rtl"`),
 `/fr/` serves genuine French copy (`dir="ltr"`); every section on both serves that goal.
@@ -85,7 +85,7 @@ assets/img/og-cover.png    ← 1200×630 social card (141 KB)
 assets/img/yt-*.webp       ← 6 self-hosted 480×270 video posters, 141 KB total
 assets/img/branch-*.webp   ← 3 branch photographs at 800 + 480 (3:2 crop), 177 KB total
 _headers                   ← CSP + security headers + font/image cache; copied verbatim into dist/
-_redirects                 ← `/index.html → /`, `/fr` and `/fr/index.html → /fr/` (301)
+_redirects                 ← `/index.html → /` and `/fr/index.html → /fr/` (301); `/fr → /fr/` is Netlify's own normalisation, never a rule (it loops)
 netlify.toml               ← build only: publish dir, command, Node version
 scripts/make-dist.mjs      ← assembles dist/: both pages + assets + robots + sitemap (lastmod stamped) + headers + redirects + root /favicon.ico
 robots.txt / sitemap.xml   ← two URLs with `xhtml:link` hreflang alternates; image extension on `/`; `lastmod` stamped at build time
@@ -151,7 +151,7 @@ A static page must not ship a logger. Instead:
 | Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
 | Branch exclusivity | grep for the other three branches | **0 hits** |
 | Social card | re-captured from the new hero | 1200×630, **141 KB** |
-| Deploy artifact | `npm run dist` | **49 files, 2,139.4 KB** (v3, includes `/fr/`) — no `node_modules`, no tests |
+| Deploy artifact | `npm run dist` | **49 files, 2,139.8 KB** (v3, includes `/fr/`) — no `node_modules`, no tests |
 | Production CSP | `dist/` served with the production headers in headless Chrome | **0 violations**; fonts 8/8 loaded, images 16/16, map + YouTube facade work |
 | Live deploy | `HEAD https://abderrahimchouran.ma/` on 2026-11-14 | **200**, all 7 headers, single CSP, HSTS `max-age=31536000`, canonical on the apex |
 | Live page | headless Chrome against the apex | title/h1/dir/lang OK, fonts loaded, **7/7 images**, map + 6-section nav OK, WhatsApp prefilled, YouTube facade swaps to `youtube-nocookie`, `year=2026` |
@@ -190,8 +190,16 @@ A static page must not ship a logger. Instead:
 | Hreflang reciprocity | source + sitemap | `/` and `/fr/` each declare `ar-MA`, `fr-MA`, `x-default`; the sitemap repeats the same three on both URLs; `x-default` → `/` |
 | French content | manual read of `fr/index.html` | genuine French written for the page, not a translation of the Arabic; own title, description, `WebPage` (`/fr/#webpage`, `fr-MA`); permit facts corrected (B = 40 questions / 32 to pass; A, C, EC = 46 / 38) |
 | Privacy | regex over both documents + `main.js` + every built text file | **0** `mailto:` links and **0** email addresses in source or `dist/`; contact is `tel:` + `wa.me` only |
-| Build wiring | `node scripts/make-dist.mjs` | `fr/` ships to `dist/fr/`; `_redirects` sends `/fr` and `/fr/index.html` → `/fr/` (301!); the built CSS contains the utilities used only by the French page |
+| Build wiring | `node scripts/make-dist.mjs` | `fr/` ships to `dist/fr/`; `/index.html` and `/fr/index.html` 301 to their directory URL; the built CSS contains the utilities used only by the French page |
+| Preview redirect matrix | deployed preview `6afabac6…`, `curl` per path | `/` 200 · `/fr` 301 → `/fr/` · `/fr/` 200 · `/fr/index.html` 301 → `/fr/` · `/index.html` 301 → `/`. A first preview exposed a **301 loop on `/fr/`** caused by a `/fr → /fr/` rule matching the normalised path; the rule was removed and a test now forbids it |
 | Artifact integrity | SHA-256 of source vs `dist/` for both pages, CSS, `_headers`, `_redirects`, sitemap | **all MATCH**; no `DrivingSchool`, 0 email hits in `dist/` |
+| W3C markup | `validator.w3.org/nu` POST of both built pages | **0 errors** on `/` and `/fr/`. Four `<source srcset>` without `sizes`/width descriptor were fixed (`…still.webp 480w" sizes="…"`); one harmless note remains about a self-closing void element |
+| Live deploy | `netlify deploy --prod`, 2026-11-16 | **`6afabc46ae75cc030062d29c`** published on `https://abderrahimchouran.ma`; previous v3 deploy `6afabb1d4eaa32cc54ef8d37` |
+| Live HTML identity | SHA-256 `dist` vs fetched live bytes | identical on both pages **except the mandatory 209-byte Netlify HUD script** appended before `</html>` |
+| Live redirects | `curl` per path on the apex, 2026-11-16 | `/` 200 · `/fr` 301 → `/fr/` · `/fr/` 200 · `/fr/index.html` 301 → `/fr/` · `/index.html` 301 → `/` · `www` → 301 apex · `http` → 301 `https` |
+| Live TLS | `tls.connect`, 2026-11-16 | `CN=abderrahimchouran.ma`, SAN `+ www`, Let's Encrypt, **TLS 1.3**, valid 2026-11-13 → 2027-02-11 |
+| Live browser run | headless Chrome on the apex, 390 and 1440 px, both pages | 0 px overflow, 16/16 and 6/6 images, fonts loaded, map iframe **HTTP 200**, 0 console errors, 0 exceptions, 0 failed requests |
+| Live clean lab | 3 runs per page, cache disabled, 390 px, no interaction | `/` FCP **980 ms**, LCP **980 ms**, CLS **0**, TTFB 339 ms, 284 KB, 15 requests · `/fr/` FCP **920 ms**, LCP **920 ms**, CLS **0.009**, TTFB 173 ms, 239 KB, 14 requests |
 
 ---
 
@@ -212,6 +220,7 @@ A static page must not ship a logger. Instead:
 | ~~P2-5~~ | Stale `PATH` in the agent shell | Resolved by refreshing from the machine hive per call |
 | ~~D-3~~ | DNS at Genious.ma | Zone delegated to `ns1..ns4.geniousdns.com`; `A @ → 75.2.60.5`, `CNAME www → abderrahimchouran.netlify.app`; same answer from Cloudflare, Google and the ISP resolver (2026-11-14) |
 | ~~D-4~~ | Deploy `dist/` to Netlify + attach the apex + TLS | Project `abderrahimchouran` (ID `43a9606a-eb55-4204-b0d6-8db47c81c2ff`), latest deploy `6af7a5d3…`, apex live over HTTPS, `force_ssl: true` (2026-11-14) |
+| ~~D-7~~ | Deploy v3 (`/fr/` + Schema.org fix) | **Done 2026-11-16**: preview `6afabac6…` verified (caught and fixed a `/fr/` 301 loop), production `6afabb1d…` then `6afabc46…` after the W3C fix; apex 200, `/fr/` 200, redirects and TLS re-verified live |
 
 \* kept visible until a `winget upgrade` run can pick the patch up.
 
@@ -221,7 +230,6 @@ A static page must not ship a logger. Instead:
 |---|---|---|---|
 | D-5 | **user** | Google Search Console: the **meta-tag verification is live** (`Wj4FJJF…9UYc`, the last element in `<head>`), so the property only needs to be confirmed in GSC and the sitemap submitted. DNS TXT and the `google….html` file remain supported if the meta tag is ever rejected | GSC shows «Ownership verified» and the sitemap is submitted |
 | D-6 | **user** | Google Business Profile fixes: the website field still says `chouran.ma`, and the YouTube/Facebook links are not listed yet. Exact values are in `PROJECT_MAP.md` §Brand and in the report; changing GBP requires the owner's account | GBP website = `https://abderrahimchouran.ma/`, YouTube and `facebook.com/chouran.auto` added |
-| D-7 | **user** | Deploy v3 (`/fr/` + schema fix). Built, tested and documented, but **not deployed**: it needs the owner's explicit go-ahead | one `netlify-cli deploy` with `--no-build` ships the verified `dist/` |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 
 Content decisions made without asking (all reversible, one edit each):

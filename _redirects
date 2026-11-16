@@ -1,5 +1,8 @@
 # One canonical URL per page. `/index.html` serves the same bytes as `/`, so it
 # becomes a permanent redirect instead of a duplicate document.
+#
+# `/fr` itself is normalised to `/fr/` by Netlify's pretty URLs; adding a rule for
+# it here caused a redirect loop (301 to the same path), so only the file path is
+# rewritten.
 /index.html  /  301!
 /fr/index.html  /fr/  301!
-/fr  /fr/  301!

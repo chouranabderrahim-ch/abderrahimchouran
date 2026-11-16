@@ -28,7 +28,7 @@ Either:
 
 The site answers immediately on `https://<site-name>.netlify.app`.
 
-### This project (done 2026-11-14, technical-SEO pass 2026-11-15)
+### This project (deployed 2026-11-14, technical-SEO pass 2026-11-15, v3 bilingual 2026-11-16)
 
 | Field | Value |
 |---|---|
@@ -39,8 +39,9 @@ The site answers immediately on `https://<site-name>.netlify.app`.
 | Fallback URL | <https://abderrahimchouran.netlify.app/> (same deploy, stays reachable) |
 | Custom domain | `abderrahimchouran.ma` (primary) + alias `www.abderrahimchouran.ma` → 301 to the apex |
 | First deploy | `6af79c3a5ff7e74ce880f00c` |
-| Latest deploy | `6af96853ec70ff5fd7b07e02` (v2: schema `@graph`, self-hosted fonts, branch gallery, `_redirects`, root `favicon.ico`) |
-| Next deploy | **v3 built on 2026-11-16, not deployed**: French page at `/fr/`, `EducationalOrganization` schema fix, GBP hours + socials, 2-URL sitemap. `dist/` = 49 files / 2 139.4 KB, `npm test` 26/26 |
+| Latest deploy | `6afabc46ae75cc030062d29c` (v3.1, 2026-11-16: French page, valid Schema.org, GBP hours/socials, W3C-valid markup) |
+| Previous deploy | `6afabb1d4eaa32cc54ef8d37` (v3, same content before the `srcset` fix) · v2 was `6af96853ec70ff5fd7b07e02` |
+| Live state | apex `200`, `/fr/` `200`, redirects one hop, TLS 1.3, 26/26 tests, W3C 0 errors |
 | TLS | Let's Encrypt, `CN=abderrahimchouran.ma`, SAN `+ www`, valid 2026-11-13 → **2027-02-11**, TLS 1.3, auto-renewed by Netlify |
 | HTTPS | **Force HTTPS on** (`force_ssl: true`): `http://` answers `301` to `https://` on both hosts |
 
@@ -108,8 +109,19 @@ curl -sI https://abderrahimchouran.ma/favicon.ico # 200 image/x-icon
 curl -s  https://abderrahimchouran.ma/ | grep -c 'id="inscription"'
 ```
 
-Expected after v3: `/fr` and `/fr/index.html` answer `301`, `/fr/` answers `200` with
+Expected after v3: `/fr` answers `301` to `/fr/` (Netlify pretty URLs, not a rule in
+`_redirects`), `/fr/index.html` answers `301` to `/fr/`, `/fr/` answers `200` with
 `lang="fr" dir="ltr"`, three `hreflang` alternates, and the sitemap lists **2** `<loc>` entries.
+
+Markup is validated before every deploy with the W3C checker (0 errors on both pages):
+
+```bash
+node -e "const fs=require('fs');fetch('https://validator.w3.org/nu/?out=json',{method:'POST',headers:{'content-type':'text/html; charset=utf-8'},body:fs.readFileSync('dist/index.html')}).then(r=>r.json()).then(j=>console.log('errors',(j.messages||[]).filter(m=>m.type==='error').length))"
+```
+
+Do **not** add `/fr → /fr/ 301!`: Netlify normalises the trailing slash before matching, so that
+rule also matches `/fr/` and returns a 301 to itself. This was measured on preview deploy
+`6afaba7e…` on 2026-11-16 and is now guarded by a test.
 
 Netlify issued the Let's Encrypt certificate as soon as DNS verified and **Force HTTPS** is on.
 The `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,

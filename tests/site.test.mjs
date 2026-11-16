@@ -367,10 +367,14 @@ test("branding: institutional logo and real category photos are wired as files",
     assert.match(img[0], /sizes="\(min-width: 640px\) 476px, 300px"/);
     assert.match(img[0], /loading="lazy"/);
 
-    // reduced-motion users get the still frame instead of the animation
+    // reduced-motion users get the still frame instead of the animation.
+    // The descriptor is required once `sizes` is present (W3C: "No width specified").
     assert.match(
       html,
-      new RegExp(`<source media="\\(prefers-reduced-motion: reduce\\)" srcset="assets/img/cat-${cat}-still\\.webp">`),
+      new RegExp(
+        `<source media="\\(prefers-reduced-motion: reduce\\)" srcset="assets/img/cat-${cat}-still\\.webp 480w" sizes="\\(min-width: 640px\\) 476px, 300px">`,
+      ),
+      "a picture source needs a width descriptor and sizes (W3C)",
     );
     assert.ok(!html.includes(`assets/img/cat-${cat}.svg`), `cartoon asset cat-${cat}.svg still referenced`);
   }
@@ -424,8 +428,14 @@ test("deployment: _headers ships the security policy, robots and sitemap", () =>
   assert.equal((sitemap.match(/hreflang="fr-MA"/g) || []).length, 2);
   assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 2);
   assert.match(read("scripts/make-dist.mjs"), /cpSync\(join\(root, "fr"\)/, "the French directory must ship");
-  assert.match(read("_redirects"), /^\/fr\s+\/fr\/\s+301!$/m);
   assert.match(read("_redirects"), /^\/fr\/index\.html\s+\/fr\/\s+301!$/m);
+  /* Netlify's pretty URLs already turn /fr into /fr/. A rule rewriting /fr -> /fr/
+     matched the normalised path and produced a 301 loop on the preview deploy
+     (verified 2026-11-16), so the rule must stay absent. */
+  assert.ok(
+    !/^\/fr\s+\/fr\/?\s+301!?$/m.test(read("_redirects")),
+    "a /fr -> /fr/ rule loops: Netlify normalises the trailing slash before matching",
+  );
 
   const pkg = JSON.parse(read("package.json"));
   assert.match(pkg.scripts.dist, /make-dist\.mjs/);
