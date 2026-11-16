@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* The French page is scanned explicitly: it is a separate document under `fr/`
+   and must not depend on automatic source detection to keep its utilities. */
+@source "../fr/index.html";
+
 /* ─────────────────────────────────────────────────────────────
    IBM Plex Sans Arabic — self-hosted (arabic + latin subsets).
    Self-hosting removes the render-blocking Google Fonts stylesheet

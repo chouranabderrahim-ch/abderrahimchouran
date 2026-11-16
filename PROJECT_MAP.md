@@ -5,9 +5,10 @@ Product: **personal official site** — Abderrahim Chouran, directeur & moniteur
 Domain: **https://abderrahimchouran.ma/** — live, TLS + Force HTTPS on, DNS at Genious.
 Live now: **https://abderrahimchouran.ma/** (HTTP 200, production CSP, 0 violations from the page).
 Repo: `C:\Users\HP\Documents\Projet par défaut` · branch `main`
-Spec received: 2026-11-13 · v2 (personal domain + registration) built 2026-11-13 · Status: **`SHIPPED — live on the apex with HTTPS`**
+Spec received: 2026-11-13 · v2 (personal domain + registration) shipped 2026-11-13 · v3 (French page, verified Schema.org, GBP hours/socials) built 2026-11-16 · Status: **`BUILT + TESTED — v2 still live, v3 awaiting deploy authorization`**
 
-One page. One goal: a WhatsApp message or a phone call. Every section below serves that goal.
+Two documents, one goal: a WhatsApp message or a phone call. `/` serves Arabic (`dir="rtl"`),
+`/fr/` serves genuine French copy (`dir="ltr"`); every section on both serves that goal.
 
 ---
 
@@ -17,11 +18,11 @@ Versions verified against the registry/distribution on 2026-11-13, not from memo
 
 | Layer | Choice | Version | Why |
 |---|---|---|---|
-| Markup | HTML5, single document, `lang="ar"` `dir="rtl"` | — | One page, no routing, no template engine |
+| Markup | HTML5, two documents: `/` Arabic (`lang="ar" dir="rtl"`), `/fr/` French (`lang="fr" dir="ltr"`) | — | No routing, no template engine; each page is complete HTML |
 | Styling | Tailwind CSS (**compiled**, not the CDN) | `4.3.5` (`latest`, not deprecated) | CDN build is dev-only; compiled output is 36.5 KB raw / **6.70 KB gzip** |
 | Behaviour | Vanilla JS, IIFE, no globals | ES2020 | 3.9 KB raw / **1.65 KB gzip**; no framework, no hydration |
 | Build | `@tailwindcss/cli` via `npm run build` | `4.3.5` | Three scripts: `dev` (watch + minify), `build` (minify), `test` |
-| Tests | `node --test` (built-in runner) | Node `26.13.1` | **21 contract tests**, 0 test dependencies |
+| Tests | `node --test` (built-in runner) | Node `26.13.1` | **26 contract tests**, 0 test dependencies |
 | Hosting | Netlify (static CDN, free tier) | — | `dist/` artifact only; TLS via Let's Encrypt, `force_ssl` on, no server runtime |
 | DNS | Genious.ma (`ns1..ns4.geniousdns.com`) | — | apex `A 75.2.60.5` + `www` `CNAME`; nameservers never moved |
 | Runtime | Node.js | `26.13.1` LTS "Lithium" | Build-time only; the page needs no Node at runtime |
@@ -59,16 +60,20 @@ registration CTA, contact CTAs. No form: a form needs a backend, a backend is ou
 ```
 
 Order is the visitor's question order, not the school's service order.
-Deliberately **absent** (scope guard): pricing, testimonials, success-rate claims,
-blog, language switcher, dark mode, newsletter, booking calendar.
+The French page repeats the same journey in French, with its own copy and its own `WebPage`
+node; the switch between `/` and `/fr/` is in the header, the mobile menu and the footer.
+
+Deliberately **absent** (scope guard): pricing, testimonials, invented success rates,
+blog, dark mode, newsletter, booking calendar.
 
 ---
 
 ## [ARCHITECTURE]
 
 ```
-index.html                 ← the whole page: 7 sections, semantic landmarks (77.6 KB raw / 13.36 KB gzip)
-src/input.css              ← @font-face (8 subsets) + @theme tokens + component classes; the only file you design in
+index.html                 ← Arabic page: 7 sections, semantic landmarks (87.5 KB raw / 14.7 KB gzip)
+fr/index.html              ← French page: 6 sections, own copy + own @graph (56.0 KB raw / 10.3 KB gzip)
+src/input.css              ← @font-face (8 subsets) + @theme tokens + component classes; explicitly scans fr/index.html
 assets/css/site.css        ← build output (minified). Never edited by hand.
                              `npm run dev` and `npm run build` both pass `--minify`, so the
                              watcher can never overwrite the tracked file with a bigger,
@@ -80,12 +85,12 @@ assets/img/og-cover.png    ← 1200×630 social card (141 KB)
 assets/img/yt-*.webp       ← 6 self-hosted 480×270 video posters, 141 KB total
 assets/img/branch-*.webp   ← 3 branch photographs at 800 + 480 (3:2 crop), 177 KB total
 _headers                   ← CSP + security headers + font/image cache; copied verbatim into dist/
-_redirects                 ← `/index.html → /` (301), so one document has one URL
+_redirects                 ← `/index.html → /`, `/fr` and `/fr/index.html → /fr/` (301)
 netlify.toml               ← build only: publish dir, command, Node version
-scripts/make-dist.mjs      ← assembles dist/: page + assets + robots + sitemap (lastmod stamped) + headers + redirects + root /favicon.ico
-robots.txt / sitemap.xml   ← single-URL sitemap with the image extension, `lastmod` stamped at build time
+scripts/make-dist.mjs      ← assembles dist/: both pages + assets + robots + sitemap (lastmod stamped) + headers + redirects + root /favicon.ico
+robots.txt / sitemap.xml   ← two URLs with `xhtml:link` hreflang alternates; image extension on `/`; `lastmod` stamped at build time
 DEPLOY.md                  ← runbook: build → Netlify → DNS at Genious → TLS → verify
-tests/site.test.mjs        ← 21 contract tests: domain, identity, names, snippet, categories, branding, facade, a11y, deploy
+tests/site.test.mjs        ← 26 contract tests: domain, identity, names, snippet, hours, categories, branding, facade, a11y, FR page, privacy, deploy
 package.json               ← 4 scripts, 2 devDependencies, 0 test dependencies
 PROJECT_MAP.md             ← this file
 ```
@@ -140,13 +145,13 @@ A static page must not ship a logger. Instead:
 | Links | `tel:` ×5, `wa.me` ×5 (prefilled), maps ×1, channel ×1 | all correct; `target=_blank` all `rel="noopener"` |
 | A11y basics | skip link, 3 nav landmarks, iframe titles, `aria-expanded`, alt coverage | pass |
 | CSS budget | gzip | **6.70 KB** (target < 10 KB) |
-| Contract tests | `npm test` (node:test) | **21/21 pass**; red first — 2 failing before the edits (font rule, graph helper) |
+| Contract tests | `npm test` (node:test) | **26/26 pass** (v3) |
 | Breakpoints | 320 / 390 / 768 / 1024 / 1440, `scrollWidth − clientWidth` | **0 px** at all five |
 | Desktop nav | 5 links vs brand/WhatsApp rects, 768 → 1440 | no overlap, mobile menu stays hidden |
 | Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
 | Branch exclusivity | grep for the other three branches | **0 hits** |
 | Social card | re-captured from the new hero | 1200×630, **141 KB** |
-| Deploy artifact | `npm run dist` | **48 files, 2,072 KB** — no `node_modules`, no tests |
+| Deploy artifact | `npm run dist` | **49 files, 2,139.4 KB** (v3, includes `/fr/`) — no `node_modules`, no tests |
 | Production CSP | `dist/` served with the production headers in headless Chrome | **0 violations**; fonts 8/8 loaded, images 16/16, map + YouTube facade work |
 | Live deploy | `HEAD https://abderrahimchouran.ma/` on 2026-11-14 | **200**, all 7 headers, single CSP, HSTS `max-age=31536000`, canonical on the apex |
 | Live page | headless Chrome against the apex | title/h1/dir/lang OK, fonts loaded, **7/7 images**, map + 6-section nav OK, WhatsApp prefilled, YouTube facade swaps to `youtube-nocookie`, `year=2026` |
@@ -158,24 +163,35 @@ A static page must not ship a logger. Instead:
 | Header delivery | every response | served from `dist/_headers`; `/_headers` itself answers `404` |
 | Category content | live HTML on 2026-11-14 | 4 cards (`#cat-a/b/c/ec`), each with age, hours, theory exam and 6–7 dossier items; ages 18/18/21/21, exams 38/46 and 32/40, sourced to `khadamatnarsa.ma` |
 | Category layout | headless Chrome at 390 and 1280 px | 0 px horizontal overflow with all dossiers closed **and** open; cards stack on mobile, 2-up on desktop |
-| Page weight | `dist/index.html` after the 4 cards | 67.9 KB raw / **12.05 KB gzip**, CSS 6.18 KB gzip; category media 702 KB desktop or 351 KB mobile, loaded lazily |
+| Page weight | built pages, 2026-11-16 | `/` 87.5 KB raw / **14.7 KB gzip**; `/fr/` 56.0 KB raw / **10.3 KB gzip**; CSS 37.2 KB raw / **6.8 KB gzip**; JS 3.9 KB raw / 1.6 KB gzip |
 | Netlify badge — SEO | live DOM probe | the injected iframe adds **no text to the document** (`mentionsNetlify: false`), no heading, no link; the badge cannot influence indexing |
 | Category photography | 4 animated WebP from `chouran.ma`, self-hosted | real fleet photos (`motorcycle`, `cars`, `truck`, `semi-trailer`), re-encoded at 480w and 320w with the source frame timing preserved (5–18 frames, 8.1–50.5 s loops). `srcset` + `sizes` pick 320w on phones and 480w on desktop; `<source media="(prefers-reduced-motion: reduce)">` swaps to a still frame. 702 KB desktop / 351 KB mobile of animated data, lazy-loaded. No provenance caption: it was removed on request, so the only NARSA-sourced text is the category grid itself |
 | Search Console tag | `meta[name=google-site-verification]` | injected as the last element before `</head>`, value `Wj4FJJFdbfouXnGcGGt3e0oTBSlvm_xb9HAWY_h9UYc`; exactly one occurrence, covered by a test |
 | Netlify badge — runtime | 3 alternating runs, cache cleared | +2 requests and **+22 KB** transfer (286 → 308 KB), 110 ms script; LCP/CLS medians overlap run-to-run noise (LCP 400 ms vs 1436 ms across samples), i.e. **no measurable rendering penalty** |
 | Netlify badge — interaction | `elementFromPoint` inside the fixed 216×92 box | returns the page element underneath, not the iframe: the badge does not intercept clicks |
 | Name coverage | counted in rendered text + JSON-LD (2026-11-15) | `عبد الرحيم شوران` 7 · `شوران عبد الرحيم` 1 · `عبدالرحيم شوران` 1 · `شوران عبدالرحيم` 1 · `Abderrahim Chouran` 2 · `Chouran Abderrahim` 1 — the audit baseline was 7 / 0 / 0 / 0 / 0 / 0 |
-| Structured data | `@graph` parsed by `npm test` and in the live HTML | 3 nodes (`DrivingSchool`, `Person`, `WebSite`) linked by `@id`; 5 `alternateName` on the person, 4 on the school; 2 `sameAs` each; 2 `contactPoint`; 4 A/B/C/EC courses; `addressRegion`; `areaServed` as City + AdministrativeArea; logo **512×512** (Google needs ≥ 112) |
-| Latin identity | visible `<p lang="fr" dir="ltr">` in the hero card, `<span lang="fr" dir="ltr">` in the footer | `Abderrahim Chouran · Chouran Abderrahim` and `Abderrahim Chouran — Auto-école Nour 1, Tamesna`; same strings declared in the schema, no cloaking |
-| Snippet budget | `<title>` / description measured on the built page | title **52** chars, description **128** chars (was 66 / 180); `robots` carries `max-image-preview:large` |
+| Structured data | both `@graph`s parsed by `npm test` **and** POSTed to `validator.schema.org/validate` (2026-11-16) | **0 problems on `/` and on `/fr/`**. 4 nodes each (`EducationalOrganization`+`LocalBusiness`, `Person`, `WebSite`, `WebPage`) linked by `@id`; 5 `alternateName` on the person, 4 on the school; `sameAs` YouTube + `chouran.auto` + Maps `cid`; 2 `contactPoint`; 4 A/B/C/EC courses; `addressRegion`; `areaServed`; `knowsLanguage`; 5 `openingHoursSpecification` blocks; logo **512×512** (Google needs ≥ 112) |
+| `DrivingSchool` type | probe of `https://schema.org/DrivingSchool` + validator samples | **HTTP 404** — the type does not exist in schema.org, so the validator flagged it `INVALID_ITEMTYPE` on every node. Replaced 2026-11-16 by `["EducationalOrganization","LocalBusiness"]`, both valid and both supported by Google; a test now forbids the old string |
+| Opening hours | GBP profile read in the browser + schema + visible table + `npm test` | Mon–Thu 09:00–13:00 + 15:00–20:00, Fri 09:00–12:30 + 15:00–20:00, Sat 09:00–15:00, **Sun closed** — identical in the two JSON-LD graphs, the `#branch` table and the `#contact` line |
+| Social identity | GBP «Profils liés» → Live DOM + `sameAs` | Facebook is **`facebook.com/chouran.auto`** (4 188 followers), not the old `ChouranAbderrahim`; YouTube `@ChouranAbderrahim` (70.1K subscribers → «أكثر من 70 ألفاً»); no occurrence of the old Facebook slug anywhere |
+| Latin identity | visible `<p lang="fr" dir="ltr">` in the hero card, `<span lang="fr" dir="ltr">` in the footer | `Abderrahim Chouran · Chouran Abderrahim` and `Abderrahim Chouran — Auto-école Chouran, Tamesna & Témara`; same strings declared in the schema, no cloaking |
+| Snippet budget | `<title>` / description measured on the built pages | `/` title **51** chars, description **146**; `/fr/` title **49**, description **148**; `robots` carries `max-image-preview:large` |
 | Self-hosted fonts | build + headless Chrome (`document.fonts`) | 8 woff2, 251 KB; 400 + 700 arabic preloaded with `crossorigin`; `fonts.check()` true for arabic 400 and latin 700; the 875 ms Google Fonts stylesheet is off the critical path |
 | Self-hosted posters | headless Chrome, `currentSrc` | 6 × `yt-*.webp` at 480×270, 141 KB total, **0 requests to `i.ytimg.com`** (was 6 requests / 203 KB) |
 | Branch gallery | `#branch` at 320/390/768/1024/1440 px | 3 photographs, `srcset` 480/800, descriptive alt, `loading="lazy"`, **0 px** overflow at all five widths |
 | Duplicate URL + favicon | live `HEAD /index.html`, `GET /favicon.ico` | `/index.html` → **301 → /**; `/favicon.ico` is now served at the root (was 404) |
-| Sitemap freshness | `npm run dist` | `lastmod` stamped from the build date (2026-11-15); image sitemap extension declares the 4 key images |
+| Sitemap freshness | `npm run dist` + `[xml]` parse | 2 URLs (`/`, `/fr/`), `lastmod` stamped from the build date (2026-11-16) on both, 6 `xhtml:link` hreflang alternates, image extension on `/`; XML parses |
 | Post-change CSP | local `dist/` with production headers | **0 console errors, 0 failed requests**, 8/8 fonts and 16/16 images loaded |
 | Lighthouse after (mobile lab) | 6 runs of the same build, 2026-11-15 | FCP **median 2.0 s** (was 3.8 s), LCP **median 3.58 s** (was 3.90 s), CLS **0** (was 0.015), third-party origins **0** (was 3). The lab score is noisy on this machine (54–82 across runs) because removing the 875 ms render-blocking stylesheet makes the first paint ~1.8 s earlier: the page's own style/layout work now lands **after** FCP and is counted as TBT (445–2 905 ms) instead of being hidden behind the blocked paint. The layout work is unchanged in size, and INP — the interaction metric that replaced FID — is untouched |
 | `content-visibility: auto` | tested on every `.section`, then reverted | it cut render work but broke deep links: with only an intrinsic-size estimate, `#formation` and `#contact` landed 600–1 800 px off, and the scrollbar height was wrong until each section had been rendered once. Anchor navigation matters more than the lab score, so it was removed |
+| French page — render | `/fr/` at 320/390/768/1024/1440 px, headless Chrome | `lang=fr dir=ltr`, computed direction `ltr`, **0 px** overflow at all five widths, 16/16 images, fonts loaded, 1 `<h1>`, **0 console errors, 0 failed requests** |
+| Arabic page — render (v3) | `/` at 320/390/768/1024/1440 px | `lang=ar dir=rtl`, **0 px** overflow, 16/16 images, fonts loaded, 1 `<h1>`, **0 console errors, 0 failed requests** |
+| Hours line (RTL) | computed `direction`/`unicode-bidi` + 2× screenshot of the `#contact` paragraph | every time range is a `dir="ltr"` isolate and reads left-to-right; the «reversed» range seen at 1440 px was a wrapped fragment, not a bidi bug |
+| Hreflang reciprocity | source + sitemap | `/` and `/fr/` each declare `ar-MA`, `fr-MA`, `x-default`; the sitemap repeats the same three on both URLs; `x-default` → `/` |
+| French content | manual read of `fr/index.html` | genuine French written for the page, not a translation of the Arabic; own title, description, `WebPage` (`/fr/#webpage`, `fr-MA`); permit facts corrected (B = 40 questions / 32 to pass; A, C, EC = 46 / 38) |
+| Privacy | regex over both documents + `main.js` + every built text file | **0** `mailto:` links and **0** email addresses in source or `dist/`; contact is `tel:` + `wa.me` only |
+| Build wiring | `node scripts/make-dist.mjs` | `fr/` ships to `dist/fr/`; `_redirects` sends `/fr` and `/fr/index.html` → `/fr/` (301!); the built CSS contains the utilities used only by the French page |
+| Artifact integrity | SHA-256 of source vs `dist/` for both pages, CSS, `_headers`, `_redirects`, sitemap | **all MATCH**; no `DrivingSchool`, 0 email hits in `dist/` |
 
 ---
 
@@ -204,9 +220,12 @@ A static page must not ship a logger. Instead:
 | ID | Owner | Item | Close condition |
 |---|---|---|---|
 | D-5 | **user** | Google Search Console: the **meta-tag verification is live** (`Wj4FJJF…9UYc`, the last element in `<head>`), so the property only needs to be confirmed in GSC and the sitemap submitted. DNS TXT and the `google….html` file remain supported if the meta tag is ever rejected | GSC shows «Ownership verified» and the sitemap is submitted |
+| D-6 | **user** | Google Business Profile fixes: the website field still says `chouran.ma`, and the YouTube/Facebook links are not listed yet. Exact values are in `PROJECT_MAP.md` §Brand and in the report; changing GBP requires the owner's account | GBP website = `https://abderrahimchouran.ma/`, YouTube and `facebook.com/chouran.auto` added |
+| D-7 | **user** | Deploy v3 (`/fr/` + schema fix). Built, tested and documented, but **not deployed**: it needs the owner's explicit go-ahead | one `netlify-cli deploy` with `--no-build` ships the verified `dist/` |
 | D-1 | — | npm `12.2.2` available, pinned to `11.20.0` | re-evaluate when a real dependency is added |
 
 Content decisions made without asking (all reversible, one edit each):
-no testimonials, no pricing, no fake photo, Arabic only; success rates only where the branch
-publishes them (2022–2025, NARSA-matched records), never invented.
+no testimonials, no pricing, no fake photo; Arabic is the primary document, French is a real
+second document (never a machine translation); success rates only where the branch publishes
+them (2022–2025, NARSA-matched records), never invented.
 WhatsApp number `0661539712` → `+212661539712`, landline `0537480404` → `+212537480404`.

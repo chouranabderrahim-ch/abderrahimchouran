@@ -8,13 +8,14 @@ disturbed).
 
 ```bash
 npm run dist      # build CSS → assemble ./dist
-npm test          # 21 contract tests, must stay green
+npm test          # 26 contract tests, must stay green
 ```
 
-`dist/` contains exactly: `index.html`, `assets/` (CSS, JS, fonts, images), `robots.txt`,
-`sitemap.xml`, `_headers`, `_redirects`, and a root `favicon.ico` copied from `assets/img/`.
-The sitemap's `lastmod` is stamped with the build date by `scripts/make-dist.mjs`, so it can
-never go stale.
+`dist/` contains exactly: `index.html`, `fr/index.html`, `assets/` (CSS, JS, fonts, images),
+`robots.txt`, `sitemap.xml`, `_headers`, `_redirects`, and a root `favicon.ico` copied from
+`assets/img/`. The sitemap's `lastmod` is stamped with the build date by
+`scripts/make-dist.mjs`, so it can never go stale. Both pages are checked by
+`validator.schema.org` before shipping (v3: **0 problems** on each).
 
 ## 2. Publish
 
@@ -38,7 +39,8 @@ The site answers immediately on `https://<site-name>.netlify.app`.
 | Fallback URL | <https://abderrahimchouran.netlify.app/> (same deploy, stays reachable) |
 | Custom domain | `abderrahimchouran.ma` (primary) + alias `www.abderrahimchouran.ma` → 301 to the apex |
 | First deploy | `6af79c3a5ff7e74ce880f00c` |
-| Latest deploy | `6af96853ec70ff5fd7b07e02` (schema `@graph`, self-hosted fonts, branch gallery, `_redirects`, root `favicon.ico`) |
+| Latest deploy | `6af96853ec70ff5fd7b07e02` (v2: schema `@graph`, self-hosted fonts, branch gallery, `_redirects`, root `favicon.ico`) |
+| Next deploy | **v3 built on 2026-11-16, not deployed**: French page at `/fr/`, `EducationalOrganization` schema fix, GBP hours + socials, 2-URL sitemap. `dist/` = 49 files / 2 139.4 KB, `npm test` 26/26 |
 | TLS | Let's Encrypt, `CN=abderrahimchouran.ma`, SAN `+ www`, valid 2026-11-13 → **2027-02-11**, TLS 1.3, auto-renewed by Netlify |
 | HTTPS | **Force HTTPS on** (`force_ssl: true`): `http://` answers `301` to `https://` on both hosts |
 
@@ -97,9 +99,17 @@ nslookup -type=CNAME www.abderrahimchouran.ma    # abderrahimchouran.netlify.app
 curl -sI https://abderrahimchouran.ma/ | grep -Ei 'HTTP/|content-security|x-content-type|strict-transport|referrer|permissions'
 curl -sI https://www.abderrahimchouran.ma/       # 301 → https://abderrahimchouran.ma/
 curl -sI https://abderrahimchouran.ma/index.html # 301 → / (from _redirects)
+curl -sI https://abderrahimchouran.ma/fr           # 301 → /fr/ (from _redirects)
+curl -sI https://abderrahimchouran.ma/fr/index.html # 301 → /fr/
+curl -s  https://abderrahimchouran.ma/fr/ | grep -o '<html lang="fr" dir="ltr">'
+curl -s  https://abderrahimchouran.ma/fr/ | grep -c 'hreflang="ar-MA"'
+curl -s  https://abderrahimchouran.ma/sitemap.xml | grep -c '<loc>'
 curl -sI https://abderrahimchouran.ma/favicon.ico # 200 image/x-icon
 curl -s  https://abderrahimchouran.ma/ | grep -c 'id="inscription"'
 ```
+
+Expected after v3: `/fr` and `/fr/index.html` answer `301`, `/fr/` answers `200` with
+`lang="fr" dir="ltr"`, three `hreflang` alternates, and the sitemap lists **2** `<loc>` entries.
 
 Netlify issued the Let's Encrypt certificate as soon as DNS verified and **Force HTTPS** is on.
 The `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,

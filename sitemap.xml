@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://abderrahimchouran.ma/</loc>
-    <lastmod>2026-11-15</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://abderrahimchouran.ma/"/>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="https://abderrahimchouran.ma/fr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abderrahimchouran.ma/"/>
     <image:image>
       <image:loc>https://abderrahimchouran.ma/assets/img/branch-facade-800.webp</image:loc>
-      <image:title>واجهة مؤسسة شوران النور لتعليم السياقة — فرع النور 1 بتامسنا</image:title>
+      <image:title>واجهة مؤسسة شوران عبدالرحيم لتعليم السياقة — فرع النور 1 بتامسنا</image:title>
     </image:image>
     <image:image>
       <image:loc>https://abderrahimchouran.ma/assets/img/branch-theory-800.webp</image:loc>
@@ -22,5 +26,14 @@
       <image:loc>https://abderrahimchouran.ma/assets/img/og-cover.png</image:loc>
       <image:title>عبد الرحيم شوران — مدير ومدرّب تعليم السياقة بتامسنا</image:title>
     </image:image>
+  </url>
+  <url>
+    <loc>https://abderrahimchouran.ma/fr/</loc>
+    <lastmod>2026-11-16</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar-MA" href="https://abderrahimchouran.ma/"/>
+    <xhtml:link rel="alternate" hreflang="fr-MA" href="https://abderrahimchouran.ma/fr/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://abderrahimchouran.ma/"/>
   </url>
 </urlset>

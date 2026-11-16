@@ -26,6 +26,10 @@ mkdirSync(out, { recursive: true });
 for (const file of PUBLIC_FILES) cpSync(join(root, file), join(out, file));
 cpSync(join(root, "assets"), join(out, "assets"), { recursive: true });
 
+/* The French page is a real directory with its own URL (/fr/), not a copy of the
+   Arabic document: it ships as-is so relative `../assets/…` paths keep working. */
+cpSync(join(root, "fr"), join(out, "fr"), { recursive: true });
+
 /* Browsers probe /favicon.ico before reading <link rel="icon">: ship it at the root. */
 cpSync(join(root, "assets", "img", "favicon.ico"), join(out, "favicon.ico"));
 

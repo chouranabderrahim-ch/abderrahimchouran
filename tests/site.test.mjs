@@ -10,6 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 
 const html = read("index.html");
+const fr = read("fr/index.html");
 const js = read("assets/js/main.js");
 const css = read("assets/css/site.css");
 
@@ -20,16 +21,34 @@ const ld = JSON.parse(
 /* The schema ships as a single `@graph`: resolve a node by its @type. */
 const graph = ld["@graph"];
 assert.ok(Array.isArray(graph), "JSON-LD must be an @graph");
+const hasType = (entry, type) =>
+  Array.isArray(entry["@type"]) ? entry["@type"].includes(type) : entry["@type"] === type;
 const node = (type) => {
-  const found = graph.find((entry) => entry["@type"] === type);
+  const found = graph.find((entry) => hasType(entry, type));
   assert.ok(found, `JSON-LD node ${type} is missing`);
   return found;
 };
-const school = node("DrivingSchool");
+const school = node("EducationalOrganization");
 const person = node("Person");
 const website = node("WebSite");
+const webpage = node("WebPage");
 const meta = (key) => {
   const m = html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`));
+  return m ? m[1] : null;
+};
+
+/* The French page is a second real document, parsed with the same rules. */
+const frLd = JSON.parse(
+  fr.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
+);
+const frGraph = frLd["@graph"];
+const frNode = (type) => {
+  const found = frGraph.find((entry) => hasType(entry, type));
+  assert.ok(found, `FR JSON-LD node ${type} is missing`);
+  return found;
+};
+const frMeta = (key) => {
+  const m = fr.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`));
   return m ? m[1] : null;
 };
 const section = (id) => {
@@ -43,13 +62,17 @@ test("domain: canonical, og:url and JSON-LD all point at the official personal d
   assert.equal(canonical, DOMAIN);
   assert.equal(meta("og:url"), DOMAIN);
   assert.equal(school.url, DOMAIN);
-  assert.equal(school["@type"], "DrivingSchool");
+  assert.deepEqual(school["@type"], ["EducationalOrganization", "LocalBusiness"]);
+  assert.ok(!html.includes("DrivingSchool"), "DrivingSchool is not a schema.org type");
   assert.equal(website.url, DOMAIN);
   assert.deepEqual(
-    graph.map((entry) => entry["@type"]).sort(),
-    ["DrivingSchool", "Person", "WebSite"],
-    "one route plus the person and the site itself",
+    graph.map((entry) => [].concat(entry["@type"])).flat().sort(),
+    ["EducationalOrganization", "LocalBusiness", "Person", "WebPage", "WebSite"],
+    "the school, the person, the site and the rendered page",
   );
+  assert.equal(webpage.url, DOMAIN);
+  assert.equal(webpage.inLanguage, "ar-MA");
+  assert.equal(webpage.isPartOf["@id"], website["@id"]);
 });
 
 test("domain: social images are absolute and live on the same domain", () => {
@@ -63,9 +86,12 @@ test("domain: social images are absolute and live on the same domain", () => {
 
 test("no leftovers from the old hosting path or the group branches", () => {
   assert.ok(!html.includes("chouran.ma/abderrahim"), "old canonical path still present");
-  for (const branch of ["شوران النجاح", "النجاح — تامسنا", "الأطلس", "المغرب العربي", "الشيخ الظاوي", "تمارة"]) {
+  for (const branch of ["شوران النجاح", "النجاح — تامسنا", "الأطلس", "المغرب العربي", "الشيخ الظاوي"]) {
     assert.ok(!html.includes(branch), `other branch leaked: ${branch}`);
   }
+  /* Témara is intentional now: the page states its real service area. */
+  assert.ok(html.includes("تمارة"), "the Témara service area must be stated");
+  assert.ok(html.includes("إقليم تمارة"));
 });
 
 test("identity: the director/monitor role is stated in Arabic and French", () => {
@@ -159,7 +185,9 @@ test("branch gallery: three self-hosted photos with descriptive alt text", () =>
   const alts = [...gallery.matchAll(/alt="([^"]*)"/g)].map((m) => m[1]);
   assert.equal(alts.length, 3);
   for (const alt of alts) assert.ok(alt.length > 20, `alt text too thin: ${alt}`);
-  assert.match(gallery, /maps\.app\.goo\.gl/);
+  assert.match(gallery, /maps\.google\.com\/\?cid=14707649648784196405/);
+  assert.ok(gallery.includes("العنوان وأوقات العمل"), "the branch card must state the address");
+  assert.ok(gallery.includes("09:00–13:00"), "the branch card must state the verified hours");
 });
 
 test("fonts: self-hosted and preloaded, Google Fonts off the critical path", () => {
@@ -183,13 +211,38 @@ test("SEO/schema: founder, map, channel and Arabic name are declared", () => {
   assert.equal(person.name, "عبد الرحيم شوران");
   assert.match(person.jobTitle, /مدير/);
   assert.ok(school.sameAs.some((url) => url.includes("youtube.com/@ChouranAbderrahim")));
-  assert.ok(school.sameAs.some((url) => url.includes("facebook.com/ChouranAbderrahim")));
+  assert.ok(school.sameAs.some((url) => url.includes("facebook.com/chouran.auto")));
   assert.ok(person.sameAs.some((url) => url.includes("youtube.com/@ChouranAbderrahim")));
-  assert.ok(school.hasMap.includes("maps.app.goo.gl"));
+  assert.ok(!html.includes("facebook.com/ChouranAbderrahim"), "old Facebook page must be gone");
+  assert.ok(school.hasMap.includes("cid=14707649648784196405"));
   assert.ok(school.address.addressCountry === "MA");
+  assert.deepEqual(school.knowsLanguage, ["ar", "fr"]);
   assert.equal(website.publisher["@id"], person["@id"]);
   assert.equal(website.inLanguage, "ar");
   assert.equal(school.hasOfferCatalog.itemListElement.length, 4, "A/B/C/EC must be listed");
+});
+
+test("SEO/schema: opening hours match the verified Google Business Profile", () => {
+  const hours = school.openingHoursSpecification;
+  assert.equal(hours.length, 5, "weekdays split in two blocks, Friday split in two, Saturday");
+  const block = (days, opens, closes) =>
+    hours.some(
+      (entry) =>
+        entry.opens === opens &&
+        entry.closes === closes &&
+        [].concat(entry.dayOfWeek).join() === days.join(),
+    );
+  assert.ok(block(["Monday", "Tuesday", "Wednesday", "Thursday"], "09:00", "13:00"));
+  assert.ok(block(["Monday", "Tuesday", "Wednesday", "Thursday"], "15:00", "20:00"));
+  assert.ok(block(["Friday"], "09:00", "12:30"));
+  assert.ok(block(["Friday"], "15:00", "20:00"));
+  assert.ok(block(["Saturday"], "09:00", "15:00"));
+  assert.ok(
+    !hours.some((entry) => [].concat(entry.dayOfWeek).includes("Sunday")),
+    "Sunday is closed and must not be declared open",
+  );
+  assert.ok(html.includes("09:00–13:00"));
+  assert.ok(html.includes("09:00–15:00"));
 });
 
 test("names: every Latin and reordered Arabic variant Google must match is published", () => {
@@ -215,7 +268,10 @@ test("names: every Latin and reordered Arabic variant Google must match is publi
   /* Google Business Profile spells the school in Latin; keep it aligned. */
   assert.ok(school.alternateName.includes("Auto Ecole Chouran"));
   assert.match(html, /<p lang="fr" dir="ltr"[^>]*>Abderrahim Chouran · Chouran Abderrahim<\/p>/);
-  assert.match(html, /<span lang="fr" dir="ltr"[^>]*>Abderrahim Chouran — Auto-école Nour 1, Tamesna<\/span>/);
+  assert.match(
+    html,
+    /<span lang="fr" dir="ltr"[^>]*>Abderrahim Chouran — Auto-école Chouran, Tamesna &amp; Témara<\/span>/,
+  );
 });
 
 test("snippet: title within 60 characters, description within 155, big image previews", () => {
@@ -357,11 +413,99 @@ test("deployment: _headers ships the security policy, robots and sitemap", () =>
   assert.match(read("_redirects"), /^\/index\.html\s+\/\s+301!$/m, "duplicate /index.html must 301 to /");
 
   assert.match(read("robots.txt"), /Sitemap: https:\/\/abderrahimchouran\.ma\/sitemap\.xml/);
-  assert.match(read("sitemap.xml"), /<loc>https:\/\/abderrahimchouran\.ma\/<\/loc>/);
-  assert.match(read("sitemap.xml"), /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/);
-  assert.match(read("sitemap.xml"), /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
+
+  const sitemap = read("sitemap.xml");
+  assert.equal((sitemap.match(/<url>/g) || []).length, 2, "Arabic and French URLs");
+  assert.match(sitemap, /<loc>https:\/\/abderrahimchouran\.ma\/<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/abderrahimchouran\.ma\/fr\/<\/loc>/);
+  assert.equal((sitemap.match(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length, 2);
+  assert.match(sitemap, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
+  assert.match(sitemap, /xmlns:xhtml="http:\/\/www\.w3\.org\/1999\/xhtml"/);
+  assert.equal((sitemap.match(/hreflang="fr-MA"/g) || []).length, 2);
+  assert.equal((sitemap.match(/hreflang="x-default"/g) || []).length, 2);
+  assert.match(read("scripts/make-dist.mjs"), /cpSync\(join\(root, "fr"\)/, "the French directory must ship");
+  assert.match(read("_redirects"), /^\/fr\s+\/fr\/\s+301!$/m);
+  assert.match(read("_redirects"), /^\/fr\/index\.html\s+\/fr\/\s+301!$/m);
 
   const pkg = JSON.parse(read("package.json"));
   assert.match(pkg.scripts.dist, /make-dist\.mjs/);
+});
+
+test("French page: real French document, reciprocal hreflang, one H1", () => {
+  assert.ok(fr.includes('<html lang="fr" dir="ltr">'));
+  assert.match(fr, /<link rel="canonical" href="https:\/\/abderrahimchouran\.ma\/fr\/">/);
+  const title = fr.match(/<title>([^<]+)<\/title>/)[1];
+  const description = frMeta("description");
+  assert.ok([...title].length <= 60, `FR title is ${[...title].length} characters`);
+  assert.ok([...description].length <= 155, `FR description is ${[...description].length} characters`);
+  assert.equal((fr.match(/<h1/g) || []).length, 1);
+  for (const [lang, href] of [
+    ["ar-MA", "https://abderrahimchouran.ma/"],
+    ["fr-MA", "https://abderrahimchouran.ma/fr/"],
+    ["x-default", "https://abderrahimchouran.ma/"],
+  ]) {
+    assert.ok(
+      fr.includes(`<link rel="alternate" hreflang="${lang}" href="${href}">`),
+      `FR hreflang ${lang} missing`,
+    );
+  }
+  assert.equal(frMeta("og:locale"), "fr_MA");
+  assert.ok(fr.includes('href="../"'), "the French page must link back to the Arabic home");
+  assert.ok(fr.includes("عبد الرحيم شوران"), "the Arabic name stays visible");
+});
+
+test("French page: same verified business identity, no invented NAP", () => {
+  const frSchool = frNode("EducationalOrganization");
+  const frPage = frNode("WebPage");
+  assert.equal(frSchool["@id"], school["@id"]);
+  assert.equal(frSchool.telephone, school.telephone);
+  /* Same address, transliterated for French readers: the same building parts must appear. */
+  assert.match(frSchool.address.streetAddress, /Annour 1/);
+  assert.match(frSchool.address.streetAddress, /Imm\. 14/);
+  assert.match(frSchool.address.streetAddress, /Appt 01/);
+  assert.equal(frSchool.address.addressLocality, "Tamesna");
+  assert.equal(frSchool.address.addressRegion, "Rabat-Salé-Kénitra");
+  assert.equal(frSchool.address.addressCountry, school.address.addressCountry);
+  assert.equal(frSchool.address.postalCode, school.address.postalCode);
+  assert.equal(frSchool.geo.latitude, school.geo.latitude);
+  assert.equal(frSchool.geo.longitude, school.geo.longitude);
+  assert.equal(frSchool.hasMap, school.hasMap);
+  assert.equal(frSchool.logo.url, school.logo.url);
+  assert.deepEqual(frSchool.openingHoursSpecification, school.openingHoursSpecification);
+  assert.deepEqual(frSchool.sameAs, school.sameAs);
+  assert.equal(frPage.url, "https://abderrahimchouran.ma/fr/");
+  assert.equal(frPage.inLanguage, "fr-MA");
+  assert.equal(frPage.isPartOf["@id"], website["@id"]);
+  assert.ok(fr.includes("0661 53 97 12"));
+  assert.ok(fr.includes("0537 48 04 04"));
+});
+
+test("French page: every ../assets path resolves from /fr/", () => {
+  const local = new Set([
+    ...[...fr.matchAll(/(?:src|href)="(\.\.\/assets\/[^"]+)"/g)].map((m) => m[1]),
+    ...[...fr.matchAll(/srcset="([^"]+)"/g)].flatMap((m) =>
+      m[1]
+        .split(",")
+        .map((s) => s.trim().split(" ")[0])
+        .filter((s) => s.startsWith("../assets/")),
+    ),
+  ]);
+  assert.ok(local.size >= 10, `expected the French asset set, found ${local.size}`);
+  for (const src of local) assert.ok(existsSync(join(root, "fr", src)), `missing FR asset: ${src}`);
+  assert.equal((fr.match(/src="\.\.\/assets\/img\/logo-chouran\.svg"/g) || []).length, 2);
+});
+
+test("privacy: no email address or mailto link in any published document", () => {
+  for (const [name, doc] of [
+    ["index.html", html],
+    ["fr/index.html", fr],
+    ["assets/js/main.js", js],
+  ]) {
+    assert.ok(!/mailto:/i.test(doc), `${name} contains a mailto: link`);
+    assert.ok(
+      !/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(doc),
+      `${name} exposes an email address`,
+    );
+  }
 });
 
