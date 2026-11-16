@@ -41,6 +41,7 @@ The site answers immediately on `https://<site-name>.netlify.app`.
 | First deploy | `6af79c3a5ff7e74ce880f00c` |
 | Latest deploy | `6afabc46ae75cc030062d29c` (v3.1, 2026-11-16: French page, valid Schema.org, GBP hours/socials, W3C-valid markup) |
 | Previous deploy | `6afabb1d4eaa32cc54ef8d37` (v3, same content before the `srcset` fix) · v2 was `6af96853ec70ff5fd7b07e02` |
+| Preview awaiting approval | `6afac5df64f31efd5c4f6080` → https://6afac5df64f31efd5c4f6080--abderrahimchouran.netlify.app (v3.2: official CHOURAN mark, regenerated favicons). Non-production; the published deploy above is untouched |
 | Live state | apex `200`, `/fr/` `200`, redirects one hop, TLS 1.3, 26/26 tests, W3C 0 errors |
 | TLS | Let's Encrypt, `CN=abderrahimchouran.ma`, SAN `+ www`, valid 2026-11-13 → **2027-02-11**, TLS 1.3, auto-renewed by Netlify |
 | HTTPS | **Force HTTPS on** (`force_ssl: true`): `http://` answers `301` to `https://` on both hosts |
