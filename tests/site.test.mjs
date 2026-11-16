@@ -1,7 +1,7 @@
 /* Contract tests for the single-page site. No dependencies: node --test. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -350,8 +350,19 @@ test("search console: the Google verification meta is the last element in <head>
   assert.equal((html.match(/google-site-verification/g) || []).length, 1, "tag duplicated");
 });
 
-test("branding: institutional logo and real category photos are wired as files", () => {
-  assert.equal((html.match(/src="assets\/img\/logo-chouran\.svg"/g) || []).length, 2, "logo must render in header and footer");
+test("branding: official CHOURAN mark and real category photos are wired as files", () => {
+  /* The official mark ships as 96/192/384 in WebP and PNG; the header and the
+     footer each render it through <picture>, never the retired amber SVG. */
+  const headerLogo = html.match(/<picture class="shrink-0">[\s\S]*?<\/picture>/);
+  assert.ok(headerLogo, "the header must render the official logo through <picture>");
+  assert.match(headerLogo[0], /chouran-logo-96\.webp 96w, assets\/img\/chouran-logo-192\.webp 192w, assets\/img\/chouran-logo-384\.webp 384w/);
+  assert.match(headerLogo[0], /srcset="assets\/img\/chouran-logo-96\.png 96w, assets\/img\/chouran-logo-192\.png 192w, assets\/img\/chouran-logo-384\.png 384w"/);
+  assert.match(headerLogo[0], /sizes="56px"/);
+  assert.equal((html.match(/src="assets\/img\/chouran-logo-192\.png"/g) || []).length, 2, "logo must render in header and footer");
+  assert.ok(!html.includes("logo-chouran.svg"), "the retired amber SVG must not be referenced");
+  for (const f of ["chouran-logo-96.webp", "chouran-logo-192.webp", "chouran-logo-384.webp", "chouran-logo-96.png", "chouran-logo-192.png", "chouran-logo-384.png"]) {
+    assert.ok(statSync(join(root, "assets/img", f)).size > 1000, `missing official logo variant: ${f}`);
+  }
   assert.equal(school.logo.url, `${DOMAIN}assets/img/logo-512.png`);
   assert.ok(school.logo.width >= 112 && school.logo.height >= 112, "Google needs a logo of at least 112px");
   assert.match(html, /<link rel="apple-touch-icon" href="assets\/img\/apple-touch-icon\.png">/);
@@ -502,7 +513,8 @@ test("French page: every ../assets path resolves from /fr/", () => {
   ]);
   assert.ok(local.size >= 10, `expected the French asset set, found ${local.size}`);
   for (const src of local) assert.ok(existsSync(join(root, "fr", src)), `missing FR asset: ${src}`);
-  assert.equal((fr.match(/src="\.\.\/assets\/img\/logo-chouran\.svg"/g) || []).length, 2);
+  assert.equal((fr.match(/src="\.\.\/assets\/img\/chouran-logo-192\.png"/g) || []).length, 2);
+  assert.ok(!fr.includes("logo-chouran.svg"), "the French page must ship the official mark too");
 });
 
 test("privacy: no email address or mailto link in any published document", () => {

@@ -5,7 +5,7 @@ Product: **personal official site** — Abderrahim Chouran, directeur & moniteur
 Domain: **https://abderrahimchouran.ma/** — live, TLS + Force HTTPS on, DNS at Genious.
 Live now: **https://abderrahimchouran.ma/** (HTTP 200, HTTP/2, production CSP, TLS 1.3, v3 deployed 2026-11-16).
 Repo: `C:\Users\HP\Documents\Projet par défaut` · branch `main`
-Spec received: 2026-11-13 · v2 (personal domain + registration) shipped 2026-11-13 · v3 (French page, valid Schema.org, GBP hours/socials, W3C-valid markup) **shipped 2026-11-16** · Status: **`LIVE — deploy `6afabc46ae75cc030062d29c``**
+Spec received: 2026-11-13 · v2 (personal domain + registration) shipped 2026-11-13 · v3 (French page, valid Schema.org, GBP hours/socials, W3C-valid markup) **shipped 2026-11-16** · v3.2 (official CHOURAN mark + regenerated brand icons) **built and tested, preview only** · Status: **`LIVE — v3.1, deploy `6afabc46ae75cc030062d29c`; v3.2 awaiting the owner's visual approval`**
 
 Two documents, one goal: a WhatsApp message or a phone call. `/` serves Arabic (`dir="rtl"`),
 `/fr/` serves genuine French copy (`dir="ltr"`); every section on both serves that goal.
@@ -80,7 +80,14 @@ assets/css/site.css        ← build output (minified). Never edited by hand.
                              unminified build (this actually happened once and was fixed).
 assets/fonts/*.woff2       ← 8 self-hosted IBM Plex Sans Arabic subsets, 251 KB (400 + 700 arabic preloaded)
 assets/js/main.js          ← 5 behaviours, 3.9 KB, no dependencies
-assets/img/favicon.svg     ← steering-wheel mark on navy (+ favicon-32.png, favicon.ico, logo-512.png)
+assets/img/chouran-logo-{96,192,384}.{webp,png}
+                           ← the official CHOURAN mark (red "C", steering wheel, road),
+                             imported from the chouran.ma reference project; header renders
+                             it through <picture> at 56 px, footer at 40 px on a white plate
+assets/img/favicon-32.png  ← brand icons regenerated from the official mark
+assets/img/favicon.ico     ← 32×32 PNG inside an ICO container (no ico encoder needed)
+assets/img/apple-touch-icon.png / logo-512.png
+                           ← 180 and 512 px opaque plates; logo-512 is the JSON-LD logo URL
 assets/img/og-cover.png    ← 1200×630 social card (141 KB)
 assets/img/yt-*.webp       ← 6 self-hosted 480×270 video posters, 141 KB total
 assets/img/branch-*.webp   ← 3 branch photographs at 800 + 480 (3:2 crop), 177 KB total
@@ -151,7 +158,7 @@ A static page must not ship a logger. Instead:
 | Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
 | Branch exclusivity | grep for the other three branches | **0 hits** |
 | Social card | re-captured from the new hero | 1200×630, **141 KB** |
-| Deploy artifact | `npm run dist` | **49 files, 2,139.8 KB** (v3, includes `/fr/`) — no `node_modules`, no tests |
+| Deploy artifact | `npm run dist` | **53 files, 2,615.3 KB** (v3.2: `/fr/` + official CHOURAN mark) — no `node_modules`, no tests |
 | Production CSP | `dist/` served with the production headers in headless Chrome | **0 violations**; fonts 8/8 loaded, images 16/16, map + YouTube facade work |
 | Live deploy | `HEAD https://abderrahimchouran.ma/` on 2026-11-14 | **200**, all 7 headers, single CSP, HSTS `max-age=31536000`, canonical on the apex |
 | Live page | headless Chrome against the apex | title/h1/dir/lang OK, fonts loaded, **7/7 images**, map + 6-section nav OK, WhatsApp prefilled, YouTube facade swaps to `youtube-nocookie`, `year=2026` |
@@ -193,6 +200,7 @@ A static page must not ship a logger. Instead:
 | Build wiring | `node scripts/make-dist.mjs` | `fr/` ships to `dist/fr/`; `/index.html` and `/fr/index.html` 301 to their directory URL; the built CSS contains the utilities used only by the French page |
 | Preview redirect matrix | deployed preview `6afabac6…`, `curl` per path | `/` 200 · `/fr` 301 → `/fr/` · `/fr/` 200 · `/fr/index.html` 301 → `/fr/` · `/index.html` 301 → `/`. A first preview exposed a **301 loop on `/fr/`** caused by a `/fr → /fr/` rule matching the normalised path; the rule was removed and a test now forbids it |
 | Artifact integrity | SHA-256 of source vs `dist/` for both pages, CSS, `_headers`, `_redirects`, sitemap | **all MATCH**; no `DrivingSchool`, 0 email hits in `dist/` |
+| Brand mark | visual comparison of the supplied red logo against `ref-chouran/Program/assets/chouran-logo-384.png` | **same artwork**: the reference ships the official icon-only mark, the supplied JPEG adds the CHOURAN / AUTO-ÉCOLE wordmark. Integrated as 96/192/384 WebP+PNG, `<picture>` in the header (56 px, 2× picked up automatically) and footer (40 px, white plate); favicon, ICO, Apple icon and `logo-512.png` regenerated from it. The retired amber SVG was removed |
 | W3C markup | `validator.w3.org/nu` POST of both built pages | **0 errors** on `/` and `/fr/`. Four `<source srcset>` without `sizes`/width descriptor were fixed (`…still.webp 480w" sizes="…"`); one harmless note remains about a self-closing void element |
 | Live deploy | `netlify deploy --prod`, 2026-11-16 | **`6afabc46ae75cc030062d29c`** published on `https://abderrahimchouran.ma`; previous v3 deploy `6afabb1d4eaa32cc54ef8d37` |
 | Live HTML identity | SHA-256 `dist` vs fetched live bytes | identical on both pages **except the mandatory 209-byte Netlify HUD script** appended before `</html>` |

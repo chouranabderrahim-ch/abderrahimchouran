@@ -7,7 +7,6 @@
   <meta name="description" content="Moniteur d'auto-école à Tamesna et Témara : permis A, B, C et EC, code de la route, horaires et inscription. Auto-école Chouran, Abderrahim Chouran.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="theme-color" content="#0b1b33">
-  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
@@ -275,7 +274,10 @@
   <header id="site-header" class="sticky top-0 z-40 border-b border-transparent bg-mist-50/85 backdrop-blur transition-colors">
     <div class="container-page flex h-18 items-center justify-between gap-4">
       <a href="#accueil" class="flex items-center gap-3" aria-label="Auto-école Chouran — accueil">
-        <img src="../assets/img/logo-chouran.svg" alt="" width="44" height="44" fetchpriority="high" class="size-11 shrink-0 rounded-xl">
+        <picture class="shrink-0">
+          <source type="image/webp" srcset="../assets/img/chouran-logo-96.webp 96w, ../assets/img/chouran-logo-192.webp 192w, ../assets/img/chouran-logo-384.webp 384w" sizes="56px">
+          <img src="../assets/img/chouran-logo-192.png" srcset="../assets/img/chouran-logo-96.png 96w, ../assets/img/chouran-logo-192.png 192w, ../assets/img/chouran-logo-384.png 384w" sizes="56px" alt="" width="56" height="56" fetchpriority="high" decoding="async" class="size-14 object-contain">
+        </picture>
         <span class="leading-tight">
           <span class="block text-[15px] font-bold">Abderrahim Chouran</span>
           <span class="block text-xs text-navy-800/60">Moniteur de conduite · Tamesna</span>
@@ -904,7 +906,7 @@
     <div class="container-page">
       <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div class="flex items-center gap-3">
-          <img src="../assets/img/logo-chouran.svg" alt="" width="40" height="40" loading="lazy" decoding="async" class="size-10 shrink-0 rounded-lg">
+          <img src="../assets/img/chouran-logo-192.png" width="40" height="40" loading="lazy" decoding="async" alt="" class="size-10 shrink-0 rounded-lg bg-white object-contain p-1">
           <p class="text-sm">
             <span class="block font-semibold text-white">Abderrahim Chouran — Auto-école Chouran</span>
             <span class="block text-xs">Agence Nour 1, Tamesna — province de Témara, Maroc</span>
