@@ -206,30 +206,58 @@
     @apply grid size-9 shrink-0 place-items-center rounded-xl bg-navy-900 text-amber-400;
   }
 
-  .hours-list {
-    @apply mt-5 border-t border-mist-200 text-sm;
+  /* ── Working hours: seven independent day cards ───────────────────── */
+
+  .hours-grid {
+    @apply mt-5 grid gap-2.5 sm:grid-cols-2;
   }
 
-  .hours-row {
-    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-mist-200 py-3 last:border-0;
+  .hours-card {
+    @apply flex min-h-32 flex-col rounded-xl border border-mist-200 bg-mist-50 p-3.5 transition-colors hover:border-mist-300 lg:min-h-40;
   }
 
-  .hours-day {
-    @apply font-medium text-navy-800/80;
+  .hours-card-head {
+    @apply flex items-center justify-between gap-2;
   }
 
-  .hours-day-closed {
-    @apply font-medium text-closed-600;
+  .hours-day-name {
+    @apply text-sm font-bold text-navy-900;
   }
 
-  .time-pills {
-    @apply flex flex-wrap items-center gap-1.5;
-    direction: ltr;
-    unicode-bidi: isolate;
+  .hours-shift {
+    @apply mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 lg:flex-col lg:items-start lg:gap-1;
+  }
+
+  .hours-shift-label {
+    @apply inline-flex items-center gap-1.5 text-[0.7rem] font-semibold text-navy-800/70;
+  }
+
+  .hours-shift-icon {
+    @apply size-3.5 shrink-0;
+  }
+
+  .hours-shift-icon.is-morning {
+    @apply text-amber-600;
+  }
+
+  .hours-shift-icon.is-evening {
+    @apply text-navy-800/40;
+  }
+
+  .hours-note {
+    @apply mt-2 text-[0.7rem] font-medium text-navy-800/70;
+  }
+
+  .hours-card-closed {
+    @apply justify-between border-closed-200 bg-closed-50;
+  }
+
+  .hours-day-name-closed {
+    @apply text-closed-600;
   }
 
   .time-pill {
-    @apply inline-flex items-center rounded-lg bg-mist-100 px-2 py-1 text-xs font-semibold tabular-nums text-navy-900;
+    @apply inline-flex items-center rounded-lg border border-mist-200 bg-white px-2 py-1 text-xs font-semibold tabular-nums whitespace-nowrap text-navy-900;
     direction: ltr;
     unicode-bidi: isolate;
   }

@@ -91,7 +91,10 @@ test("no leftovers from the old hosting path or the group branches", () => {
   }
   /* Témara is intentional now: the page states its real service area. */
   assert.ok(html.includes("تمارة"), "the Témara service area must be stated");
-  assert.ok(html.includes("إقليم تمارة"));
+  assert.ok(html.includes("عمالة الصخيرات تمارة"), "the prefecture must be named");
+  assert.ok(!html.includes("إقليم تمارة"), "the old province wording must be gone");
+  assert.ok(!html.includes("province de Témara"), "the old French province wording must be gone");
+  assert.ok(fr.includes("préfecture de Skhirat-Témara"), "the French prefecture must be named");
 });
 
 test("identity: the director/monitor role is stated in Arabic and French", () => {
@@ -189,7 +192,7 @@ test("branch gallery: three self-hosted photos with descriptive alt text", () =>
   assert.ok(gallery.includes("العنوان"), "the address heading is missing");
   assert.ok(gallery.includes("أوقات العمل"), "the hours heading is missing");
   assert.ok(!gallery.includes("العنوان وأوقات العمل"), "the old combined heading must be gone");
-  assert.equal((gallery.match(/class="time-pill"/g) || []).length, 5, "five open shifts as pills");
+  assert.equal((gallery.match(/class="time-pill"/g) || []).length, 11, "eleven open shifts across seven day cards");
   assert.equal((gallery.match(/class="time-closed"/g) || []).length, 1, "Sunday must be flagged closed");
   assert.ok(gallery.includes("مغلق"), "the closed label is missing");
   assert.match(gallery, /<span dir="ltr" class="time-pill">09:00–13:00<\/span>/);
@@ -197,6 +200,45 @@ test("branch gallery: three self-hosted photos with descriptive alt text", () =>
   assert.ok(!gallery.includes("واتساب —"), "the stray dash after WhatsApp must be gone");
   assert.match(gallery, /<bdi dir="ltr">0661 53 97 12<\/bdi>/);
   assert.ok(gallery.includes("09:00–13:00"), "the branch card must state the verified hours");
+});
+
+test("working hours: seven independent cards with the exact verified shifts", () => {
+  const cards = [...html.matchAll(/<li class="hours-card[^"]*">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  assert.equal(cards.length, 7, "one card per day, Monday through Sunday");
+
+  const days = [...html.matchAll(/class="hours-day-name[^"]*">([^<]+)</g)].map((m) => m[1].trim());
+  assert.deepEqual(days, ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]);
+  assert.ok(!html.includes("الاثنين – الخميس"), "Monday to Thursday must not be grouped in one card");
+
+  const shifts = cards.map((card) =>
+    [...card.matchAll(/class="time-pill">([^<]+)</g)].map((m) => m[1]),
+  );
+  assert.deepEqual(shifts, [
+    ["09:00–13:00", "15:00–20:00"],
+    ["09:00–13:00", "15:00–20:00"],
+    ["09:00–13:00", "15:00–20:00"],
+    ["09:00–13:00", "15:00–20:00"],
+    ["09:00–12:30", "15:00–20:00"],
+    ["09:00–15:00"],
+    [],
+  ]);
+
+  /* Saturday: a single continuous period, never a made-up evening shift. */
+  assert.equal((cards[5].match(/is-evening/g) || []).length, 0);
+  assert.equal((cards[5].match(/is-morning/g) || []).length, 1);
+
+  /* Sunday: closed, muted, no working period. */
+  assert.ok(html.includes('class="hours-card hours-card-closed"'), "Sunday needs the closed card styling");
+  assert.ok(cards[6].includes("hours-day-name-closed"));
+  assert.equal((cards[6].match(/class="time-closed"/g) || []).length, 1);
+  assert.equal((cards[6].match(/class="time-pill"/g) || []).length, 0);
+
+  /* Each shift is labelled and the periods are visually distinguished. */
+  assert.equal((html.match(/class="hours-shift"/g) || []).length, 11);
+  assert.equal((html.match(/class="hours-shift-label"/g) || []).length, 11);
+  assert.equal((html.match(/is-morning/g) || []).length, 6, "six morning periods");
+  assert.equal((html.match(/is-evening/g) || []).length, 5, "five evening periods");
+  assert.ok(html.includes("الفترة الصباحية") && html.includes("الفترة المسائية"));
 });
 
 test("fonts: self-hosted and preloaded, Google Fonts off the critical path", () => {
@@ -530,9 +572,22 @@ test("French page: address, hours and contact cards mirror the Arabic design", (
   assert.ok(fr.includes("Adresse"));
   assert.ok(fr.includes("Horaires d'ouverture"));
   assert.ok(!fr.includes("Adresse et horaires"), "the old combined heading must be gone");
-  assert.equal((fr.match(/class="time-pill"/g) || []).length, 5, "five open shifts as pills");
+  assert.equal((fr.match(/class="time-pill"/g) || []).length, 11, "eleven open shifts across seven day cards");
   assert.equal((fr.match(/class="time-closed"/g) || []).length, 1, "Sunday must be flagged closed");
   assert.ok(fr.includes("Fermé"));
+  assert.ok(!fr.includes("province de Témara"), "the old French province wording must be gone");
+  assert.ok(fr.includes("préfecture de Skhirat-Témara"));
+
+  const frCards = [...fr.matchAll(/<li class="hours-card[^"]*">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  assert.equal(frCards.length, 7, "one card per day in French too");
+  const frDays = [...fr.matchAll(/class="hours-day-name[^"]*">([^<]+)</g)].map((m) => m[1].trim());
+  assert.deepEqual(frDays, ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]);
+  assert.ok(!fr.includes("Lundi – Jeudi"), "Monday to Thursday must not be grouped");
+  assert.equal((frCards[5].match(/is-evening/g) || []).length, 0, "Saturday keeps a single continuous period");
+  assert.ok(frCards[6].includes("hours-day-name-closed"));
+  assert.equal((fr.match(/class="hours-card hours-card-closed"/g) || []).length, 1);
+  assert.equal((fr.match(/class="hours-shift"/g) || []).length, 11);
+  assert.ok(fr.includes("Matinée") && fr.includes("Après-midi"));
   assert.equal((fr.match(/class="social-badge/g) || []).length, 4, "four brand icons");
   assert.ok(!fr.includes("WhatsApp —"), "the stray dash after WhatsApp must be gone");
   assert.match(fr, /<bdi dir="ltr">0661 53 97 12<\/bdi>/);
