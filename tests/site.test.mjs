@@ -186,7 +186,16 @@ test("branch gallery: three self-hosted photos with descriptive alt text", () =>
   assert.equal(alts.length, 3);
   for (const alt of alts) assert.ok(alt.length > 20, `alt text too thin: ${alt}`);
   assert.match(gallery, /maps\.google\.com\/\?cid=14707649648784196405/);
-  assert.ok(gallery.includes("العنوان وأوقات العمل"), "the branch card must state the address");
+  assert.ok(gallery.includes("العنوان"), "the address heading is missing");
+  assert.ok(gallery.includes("أوقات العمل"), "the hours heading is missing");
+  assert.ok(!gallery.includes("العنوان وأوقات العمل"), "the old combined heading must be gone");
+  assert.equal((gallery.match(/class="time-pill"/g) || []).length, 5, "five open shifts as pills");
+  assert.equal((gallery.match(/class="time-closed"/g) || []).length, 1, "Sunday must be flagged closed");
+  assert.ok(gallery.includes("مغلق"), "the closed label is missing");
+  assert.match(gallery, /<span dir="ltr" class="time-pill">09:00–13:00<\/span>/);
+  assert.equal((gallery.match(/class="social-badge/g) || []).length, 4, "four brand icons");
+  assert.ok(!gallery.includes("واتساب —"), "the stray dash after WhatsApp must be gone");
+  assert.match(gallery, /<bdi dir="ltr">0661 53 97 12<\/bdi>/);
   assert.ok(gallery.includes("09:00–13:00"), "the branch card must state the verified hours");
 });
 
@@ -515,6 +524,31 @@ test("French page: every ../assets path resolves from /fr/", () => {
   for (const src of local) assert.ok(existsSync(join(root, "fr", src)), `missing FR asset: ${src}`);
   assert.equal((fr.match(/src="\.\.\/assets\/img\/chouran-logo-192\.png"/g) || []).length, 2);
   assert.ok(!fr.includes("logo-chouran.svg"), "the French page must ship the official mark too");
+});
+
+test("French page: address, hours and contact cards mirror the Arabic design", () => {
+  assert.ok(fr.includes("Adresse"));
+  assert.ok(fr.includes("Horaires d'ouverture"));
+  assert.ok(!fr.includes("Adresse et horaires"), "the old combined heading must be gone");
+  assert.equal((fr.match(/class="time-pill"/g) || []).length, 5, "five open shifts as pills");
+  assert.equal((fr.match(/class="time-closed"/g) || []).length, 1, "Sunday must be flagged closed");
+  assert.ok(fr.includes("Fermé"));
+  assert.equal((fr.match(/class="social-badge/g) || []).length, 4, "four brand icons");
+  assert.ok(!fr.includes("WhatsApp —"), "the stray dash after WhatsApp must be gone");
+  assert.match(fr, /<bdi dir="ltr">0661 53 97 12<\/bdi>/);
+});
+
+test("French page: the six video lessons mirror the Arabic selection exactly", () => {
+  const ids = (doc) => [...doc.matchAll(/data-video="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(ids(html).length, 6);
+  assert.deepEqual(ids(fr), ids(html), "FR must reuse the exact Arabic video IDs in the same order");
+  assert.equal((fr.match(/data-video-title="/g) || []).length, 6);
+  assert.ok(fr.includes('id="videos"'));
+  assert.ok(fr.includes('href="#videos"'), "the French navigation must reach the video section");
+  assert.ok(fr.includes("Leçons en vidéo"));
+  const posters = [...fr.matchAll(/src="(\.\.\/assets\/img\/yt-[^"]+\.webp)"/g)].map((m) => m[1]);
+  assert.equal(posters.length, 6);
+  for (const src of posters) assert.ok(existsSync(join(root, "fr", src)), `missing FR poster: ${src}`);
 });
 
 test("privacy: no email address or mailto link in any published document", () => {

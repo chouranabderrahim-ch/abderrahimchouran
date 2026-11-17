@@ -542,37 +542,61 @@
 
         <div class="mt-10 grid gap-5 lg:grid-cols-2">
           <div class="card p-6 sm:p-8">
-            <h3 class="text-lg font-bold">العنوان وأوقات العمل</h3>
+            <div>
+              <h3 class="info-head">
+                <span class="info-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5"><path d="M12 21s-7-5.2-7-11a7 7 0 1 1 14 0c0 5.8-7 11-7 11Z" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+                </span>
+                العنوان
+              </h3>
 
-            <address class="mt-4 not-italic text-sm leading-relaxed text-navy-800/80">
-              مؤسسة شوران عبدالرحيم لتعليم السياقة وقانون السير<br>
-              إقامة النور 1، المجموعة 02، العمارة 14، الشقة رقم 01<br>
-              أمام محطة الحافلات، تامسنا 12200 — إقليم تمارة
-            </address>
-            <p lang="fr" dir="ltr" class="mt-2 text-xs text-navy-800/55">Annour 1, Rés. Annour, Imm. 14, GH 02, Appt 01 — Tamesna 12200</p>
+              <address class="mt-4 not-italic text-sm leading-relaxed text-navy-800/80">
+                مؤسسة شوران عبدالرحيم لتعليم السياقة وقانون السير<br>
+                إقامة النور 1، المجموعة 02، العمارة 14، الشقة رقم 01<br>
+                أمام محطة الحافلات، تامسنا 12200 — إقليم تمارة
+              </address>
+              <p lang="fr" dir="ltr" class="mt-2 text-xs text-navy-800/55">Annour 1, Rés. Annour, Imm. 14, GH 02, Appt 01 — Tamesna 12200</p>
+            </div>
 
-            <dl class="mt-5 border-t border-mist-200 text-sm">
-              <div class="flex items-center justify-between gap-4 border-b border-mist-200 py-2.5">
-                <dt class="text-navy-800/75">الاثنين – الخميس</dt>
-                <dd class="font-semibold text-navy-900"><span dir="ltr">09:00–13:00</span> · <span dir="ltr">15:00–20:00</span></dd>
-              </div>
-              <div class="flex items-center justify-between gap-4 border-b border-mist-200 py-2.5">
-                <dt class="text-navy-800/75">الجمعة</dt>
-                <dd class="font-semibold text-navy-900"><span dir="ltr">09:00–12:30</span> · <span dir="ltr">15:00–20:00</span></dd>
-              </div>
-              <div class="flex items-center justify-between gap-4 border-b border-mist-200 py-2.5">
-                <dt class="text-navy-800/75">السبت</dt>
-                <dd class="font-semibold text-navy-900"><span dir="ltr">09:00–15:00</span></dd>
-              </div>
-              <div class="flex items-center justify-between gap-4 py-2.5">
-                <dt class="text-navy-800/75">الأحد</dt>
-                <dd class="font-semibold text-navy-800/60">مغلق</dd>
-              </div>
-            </dl>
+            <div class="mt-6 border-t border-mist-200 pt-6">
+              <h3 class="info-head">
+                <span class="info-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </span>
+                أوقات العمل
+              </h3>
 
-            <p class="mt-4 text-xs leading-relaxed text-navy-800/55">
-              الأوقات مطابقة لملف المؤسسة على خرائط Google، وقد تتغير في المناسبات والأعياد.
-            </p>
+              <dl class="hours-list">
+                <div class="hours-row">
+                  <dt class="hours-day">الاثنين – الخميس</dt>
+                  <dd class="time-pills">
+                    <span dir="ltr" class="time-pill">09:00–13:00</span>
+                    <span dir="ltr" class="time-pill">15:00–20:00</span>
+                  </dd>
+                </div>
+                <div class="hours-row">
+                  <dt class="hours-day">الجمعة</dt>
+                  <dd class="time-pills">
+                    <span dir="ltr" class="time-pill">09:00–12:30</span>
+                    <span dir="ltr" class="time-pill">15:00–20:00</span>
+                  </dd>
+                </div>
+                <div class="hours-row">
+                  <dt class="hours-day">السبت</dt>
+                  <dd class="time-pills">
+                    <span dir="ltr" class="time-pill">09:00–15:00</span>
+                  </dd>
+                </div>
+                <div class="hours-row">
+                  <dt class="hours-day-closed">الأحد</dt>
+                  <dd><span class="time-closed">مغلق</span></dd>
+                </div>
+              </dl>
+
+              <p class="mt-4 text-xs leading-relaxed text-navy-800/55">
+                الأوقات مطابقة لملف المؤسسة على خرائط Google، وقد تتغير في المناسبات والأعياد.
+              </p>
+            </div>
           </div>
 
           <div class="card p-6 sm:p-8">
@@ -581,28 +605,53 @@
               الحسابات الرسمية أدناه هي الوحيدة التي ينشر فيها المدرب دروسه وأخبار المؤسسة.
             </p>
 
-            <ul class="mt-5 space-y-3">
+            <ul class="mt-5 space-y-2.5">
               <li>
-                <a href="https://wa.me/212661539712" data-wa-text="السلام عليكم أستاذ عبد الرحيم، أرغب في الاستفسار عن التسجيل في حصص تعليم السياقة." target="_blank" rel="noopener" class="flex items-center justify-between gap-3 rounded-xl bg-mist-50 px-4 py-3 text-sm font-semibold text-navy-900 transition-colors hover:bg-mist-100">
-                  واتساب — <span dir="ltr">0661 53 97 12</span>
+                <a href="https://wa.me/212661539712" data-wa-text="السلام عليكم أستاذ عبد الرحيم، أرغب في الاستفسار عن التسجيل في حصص تعليم السياقة." target="_blank" rel="noopener" class="social-row group">
+                  <span class="social-badge bg-wa-500" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.83 2.41a8.2 8.2 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.79.97-.14.16-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.39.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.16 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.11-.23-.17-.48-.29Z"></path></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block">واتساب</span>
+                    <span class="mt-0.5 block text-xs font-medium text-navy-800/70"><bdi dir="ltr">0661 53 97 12</bdi></span>
+                  </span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="social-arrow group-hover:text-navy-900"><path d="M9 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                 </a>
               </li>
               <li>
-                <a href="https://www.youtube.com/@ChouranAbderrahim" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 rounded-xl bg-mist-50 px-4 py-3 text-sm font-semibold text-navy-900 transition-colors hover:bg-mist-100">
-                  قناة يوتيوب
-                  <span class="text-xs font-medium text-navy-800/60">أكثر من 70 ألف مشترك</span>
+                <a href="https://www.youtube.com/@ChouranAbderrahim" target="_blank" rel="noopener" class="social-row group">
+                  <span class="social-badge bg-yt-500" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block">قناة يوتيوب</span>
+                    <span class="mt-0.5 block text-xs font-medium text-navy-800/70">أكثر من 70 ألف مشترك</span>
+                  </span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="social-arrow group-hover:text-navy-900"><path d="M9 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                 </a>
               </li>
               <li>
-                <a href="https://www.facebook.com/chouran.auto/" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 rounded-xl bg-mist-50 px-4 py-3 text-sm font-semibold text-navy-900 transition-colors hover:bg-mist-100">
-                  صفحة فيسبوك
-                  <span lang="ar" class="text-xs font-medium text-navy-800/60">تعلم السياقة مع شوران</span>
+                <a href="https://www.facebook.com/chouran.auto/" target="_blank" rel="noopener" class="social-row group">
+                  <span class="social-badge bg-fb-500" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"></path></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block">صفحة فيسبوك</span>
+                    <span class="mt-0.5 block text-xs font-medium text-navy-800/70">تعلم السياقة مع شوران</span>
+                  </span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="social-arrow group-hover:text-navy-900"><path d="M9 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                 </a>
               </li>
               <li>
-                <a href="https://maps.google.com/?cid=14707649648784196405" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 rounded-xl bg-mist-50 px-4 py-3 text-sm font-semibold text-navy-900 transition-colors hover:bg-mist-100">
-                  الملف على خرائط Google
-                  <span class="text-xs font-medium text-navy-800/60">الاتجاهات والتقييمات</span>
+                <a href="https://maps.google.com/?cid=14707649648784196405" target="_blank" rel="noopener" class="social-row group">
+                  <span class="social-badge bg-maps-500" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M12 2a7.4 7.4 0 0 0-7.4 7.4c0 5.35 6.6 11.7 6.88 11.96a.75.75 0 0 0 1.04 0C12.8 21.1 19.4 14.75 19.4 9.4A7.4 7.4 0 0 0 12 2Zm0 10.15a2.75 2.75 0 1 1 0-5.5 2.75 2.75 0 0 1 0 5.5Z"></path></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block">الملف على خرائط Google</span>
+                    <span class="mt-0.5 block text-xs font-medium text-navy-800/70">الاتجاهات والتقييمات</span>
+                  </span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="social-arrow group-hover:text-navy-900"><path d="M9 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                 </a>
               </li>
             </ul>

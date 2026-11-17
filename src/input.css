@@ -105,6 +105,16 @@
 
   --color-wa-500: #25d366;
   --color-wa-600: #1ebe5b;
+
+  /* Official platform colours, used only by the brand icons. */
+  --color-yt-500: #ff0000;
+  --color-fb-500: #1877f2;
+  --color-maps-500: #ea4335;
+
+  /* Closed-day treatment: muted red, readable but not alarming. */
+  --color-closed-50: #fdf3f2;
+  --color-closed-200: #f3d5d1;
+  --color-closed-600: #b4342c;
 }
 
 @layer base {
@@ -184,5 +194,59 @@
 
   .h2 {
     @apply text-2xl font-bold leading-tight text-navy-900 sm:text-3xl;
+  }
+
+  /* ── Phase C: address, hours and contact cards ────────────────────── */
+
+  .info-head {
+    @apply flex items-center gap-2.5 text-lg font-bold text-navy-900;
+  }
+
+  .info-icon {
+    @apply grid size-9 shrink-0 place-items-center rounded-xl bg-navy-900 text-amber-400;
+  }
+
+  .hours-list {
+    @apply mt-5 border-t border-mist-200 text-sm;
+  }
+
+  .hours-row {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-mist-200 py-3 last:border-0;
+  }
+
+  .hours-day {
+    @apply font-medium text-navy-800/80;
+  }
+
+  .hours-day-closed {
+    @apply font-medium text-closed-600;
+  }
+
+  .time-pills {
+    @apply flex flex-wrap items-center gap-1.5;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .time-pill {
+    @apply inline-flex items-center rounded-lg bg-mist-100 px-2 py-1 text-xs font-semibold tabular-nums text-navy-900;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .time-closed {
+    @apply inline-flex items-center rounded-lg border border-closed-200 bg-closed-50 px-2 py-1 text-xs font-semibold text-closed-600;
+  }
+
+  .social-row {
+    @apply flex min-h-14 items-center gap-3 rounded-xl bg-mist-50 px-3.5 py-3 text-sm font-semibold text-navy-900 transition-colors hover:bg-mist-100;
+  }
+
+  .social-badge {
+    @apply grid size-9 shrink-0 place-items-center rounded-full text-white;
+  }
+
+  .social-arrow {
+    @apply ms-auto size-4 shrink-0 text-navy-800/30 transition-colors;
   }
 }

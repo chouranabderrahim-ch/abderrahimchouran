@@ -5,7 +5,7 @@ Product: **personal official site** — Abderrahim Chouran, directeur & moniteur
 Domain: **https://abderrahimchouran.ma/** — live, TLS + Force HTTPS on, DNS at Genious.
 Live now: **https://abderrahimchouran.ma/** (HTTP 200, HTTP/2, production CSP, TLS 1.3, v3 deployed 2026-11-16).
 Repo: `C:\Users\HP\Documents\Projet par défaut` · branch `main`
-Spec received: 2026-11-13 · v2 (personal domain + registration) shipped 2026-11-13 · v3 (French page, valid Schema.org, GBP hours/socials, W3C-valid markup) **shipped 2026-11-16** · v3.2 (official CHOURAN mark + regenerated brand icons) **built and tested, preview only** · Status: **`LIVE — v3.1, deploy `6afabc46ae75cc030062d29c`; v3.2 awaiting the owner's visual approval`**
+Spec received: 2026-11-13 · v2 (personal domain + registration) shipped 2026-11-13 · v3 (French page, valid Schema.org, GBP hours/socials, W3C-valid markup) **shipped 2026-11-16** · v3.2 (official CHOURAN mark + regenerated brand icons) **built and tested, preview only** · v3.3 Phase C (address/hours card split, brand contact card, French video lessons) **built, tested and deployed to preview only** · Status: **`LIVE — v3.1, deploy `6afabc46ae75cc030062d29c`; v3.3 Phase C preview `6afc0c35…` awaiting the owner's approval`**
 
 Two documents, one goal: a WhatsApp message or a phone call. `/` serves Arabic (`dir="rtl"`),
 `/fr/` serves genuine French copy (`dir="ltr"`); every section on both serves that goal.
@@ -152,13 +152,13 @@ A static page must not ship a logger. Instead:
 | Links | `tel:` ×5, `wa.me` ×5 (prefilled), maps ×1, channel ×1 | all correct; `target=_blank` all `rel="noopener"` |
 | A11y basics | skip link, 3 nav landmarks, iframe titles, `aria-expanded`, alt coverage | pass |
 | CSS budget | gzip | **6.70 KB** (target < 10 KB) |
-| Contract tests | `npm test` (node:test) | **26/26 pass** (v3) |
+| Contract tests | `npm test` (node:test) | **28/28 pass** (v3.3 — adds FR card parity and FR video-ID parity) |
 | Breakpoints | 320 / 390 / 768 / 1024 / 1440, `scrollWidth − clientWidth` | **0 px** at all five |
 | Desktop nav | 5 links vs brand/WhatsApp rects, 768 → 1440 | no overlap, mobile menu stays hidden |
 | Registration CTA | `wa.me` link after JS message injection | «أرغب في التسجيل بفرع النور 1 (تامسنا)…» |
 | Branch exclusivity | grep for the other three branches | **0 hits** |
 | Social card | re-captured from the new hero | 1200×630, **141 KB** |
-| Deploy artifact | `npm run dist` | **53 files, 2,615.3 KB** (v3.2: `/fr/` + official CHOURAN mark) — no `node_modules`, no tests |
+| Deploy artifact | `npm run dist` | **53 files, 2,639.2 KB** (v3.3 Phase C: split address/hours cards, brand contact rows, French video lessons) — no `node_modules`, no tests |
 | Production CSP | `dist/` served with the production headers in headless Chrome | **0 violations**; fonts 8/8 loaded, images 16/16, map + YouTube facade work |
 | Live deploy | `HEAD https://abderrahimchouran.ma/` on 2026-11-14 | **200**, all 7 headers, single CSP, HSTS `max-age=31536000`, canonical on the apex |
 | Live page | headless Chrome against the apex | title/h1/dir/lang OK, fonts loaded, **7/7 images**, map + 6-section nav OK, WhatsApp prefilled, YouTube facade swaps to `youtube-nocookie`, `year=2026` |
@@ -208,6 +208,11 @@ A static page must not ship a logger. Instead:
 | Live TLS | `tls.connect`, 2026-11-16 | `CN=abderrahimchouran.ma`, SAN `+ www`, Let's Encrypt, **TLS 1.3**, valid 2026-11-13 → 2027-02-11 |
 | Live browser run | headless Chrome on the apex, 390 and 1440 px, both pages | 0 px overflow, 16/16 and 6/6 images, fonts loaded, map iframe **HTTP 200**, 0 console errors, 0 exceptions, 0 failed requests |
 | Live clean lab | 3 runs per page, cache disabled, 390 px, no interaction | `/` FCP **980 ms**, LCP **980 ms**, CLS **0**, TTFB 339 ms, 284 KB, 15 requests · `/fr/` FCP **920 ms**, LCP **920 ms**, CLS **0.009**, TTFB 173 ms, 239 KB, 14 requests |
+| Phase C — cards | built pages at 320/360/375/430/768/1024/1440 px, both languages | address and hours are two `<h3>` with MapPin/Clock icons; **5** time pills + **1** closed badge per page, each pill computed `direction: ltr` / `unicode-bidi: isolate`; Sunday muted red `rgb(180,52,44)`; **0 px** overflow at every width (FR desktop nav gap lowered to `gap-5` to absorb the new link) |
+| Phase C — contact card | rendered rows at 390 and 1440 px, RTL and LTR | **4** SVG brand badges, 36 px, exact brand fills (`#25d366`, `#ff0000`, `#1877f2`, Maps red); badge sits before the title in reading order (right in RTL, left in LTR), chevron on the far end; no emoji, no raster; `واتساب —` / `WhatsApp —` gone; all links `target=_blank rel=noopener` |
+| Phase C — French videos | deployed preview, facade clicked at 390 px and grid captured at 390/768/1440 | **6** cards, IDs **identical and in the same order** as the Arabic page (`wTTI2JJ82Ww`, `nr3ORjloQUY`, `vQs1nDiSxnU`, `tQ9YegM73o4`, `S4UI5p6Ot94`, `pL7KdX5yMdE`), same self-hosted posters, French titles; the click builds `youtube-nocookie.com/embed/<id>?autoplay=1&rel=0&modestbranding=1` with a French iframe title and `allow="… autoplay …"`; grid 1/2/3 columns, 0 broken posters |
+| Phase C — preview run | `6afc0c35…` in headless Chrome, 320/390/768/1440 px, both pages | **0 px** overflow, 16/12 images all loaded, fonts loaded, 1 `<h1>`, **0 console errors, 0 exceptions, 0 failed requests**; mobile menu label follows the page language (`فتح/إغلاق القائمة` vs `Ouvrir/Fermer le menu`) |
+| Phase C — production freeze | `GET` on the apex + `GET /sites/{id}` | published deploy is still **`6afabc46ae75cc030062d29c`** (2026-11-16T08:18:15Z); live HTML has **no** `social-badge`, **no** `time-pill`, and `/fr/` has **no** `id="videos"` — production untouched |
 
 ---
 
@@ -229,6 +234,7 @@ A static page must not ship a logger. Instead:
 | ~~D-3~~ | DNS at Genious.ma | Zone delegated to `ns1..ns4.geniousdns.com`; `A @ → 75.2.60.5`, `CNAME www → abderrahimchouran.netlify.app`; same answer from Cloudflare, Google and the ISP resolver (2026-11-14) |
 | ~~D-4~~ | Deploy `dist/` to Netlify + attach the apex + TLS | Project `abderrahimchouran` (ID `43a9606a-eb55-4204-b0d6-8db47c81c2ff`), latest deploy `6af7a5d3…`, apex live over HTTPS, `force_ssl: true` (2026-11-14) |
 | ~~D-7~~ | Deploy v3 (`/fr/` + Schema.org fix) | **Done 2026-11-16**: preview `6afabac6…` verified (caught and fixed a `/fr/` 301 loop), production `6afabb1d…` then `6afabc46…` after the W3C fix; apex 200, `/fr/` 200, redirects and TLS re-verified live |
+| ~~D-8~~ | Phase C refinements (address/hours split, brand contact card, French video lessons) | **Built and verified, preview only 2026-11-17**: `6afc0c351adf879f775ae07d` → <https://6afc0c351adf879f775ae07d--abderrahimchouran.netlify.app>. 53 files / 2,639.2 KB, 28/28 tests, W3C 0 errors, 0 px overflow 320–1440 on both pages, video facade and CSP playback confirmed on the deployed preview. Production left on `6afabc46…`, awaiting the owner's explicit approval |
 
 \* kept visible until a `winget upgrade` run can pick the patch up.
 

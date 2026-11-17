@@ -8,7 +8,7 @@ disturbed).
 
 ```bash
 npm run dist      # build CSS → assemble ./dist
-npm test          # 26 contract tests, must stay green
+npm test          # 28 contract tests, must stay green
 ```
 
 `dist/` contains exactly: `index.html`, `fr/index.html`, `assets/` (CSS, JS, fonts, images),
@@ -41,8 +41,9 @@ The site answers immediately on `https://<site-name>.netlify.app`.
 | First deploy | `6af79c3a5ff7e74ce880f00c` |
 | Latest deploy | `6afabc46ae75cc030062d29c` (v3.1, 2026-11-16: French page, valid Schema.org, GBP hours/socials, W3C-valid markup) |
 | Previous deploy | `6afabb1d4eaa32cc54ef8d37` (v3, same content before the `srcset` fix) · v2 was `6af96853ec70ff5fd7b07e02` |
-| Preview awaiting approval | `6afac5df64f31efd5c4f6080` → https://6afac5df64f31efd5c4f6080--abderrahimchouran.netlify.app (v3.2: official CHOURAN mark, regenerated favicons). Non-production; the published deploy above is untouched |
-| Live state | apex `200`, `/fr/` `200`, redirects one hop, TLS 1.3, 26/26 tests, W3C 0 errors |
+| Preview awaiting approval | **`6afc0c351adf879f775ae07d`** → https://6afc0c351adf879f775ae07d--abderrahimchouran.netlify.app (v3.3 Phase C: address/hours split with MapPin + Clock, brand contact card, French video lessons). Non-production: the published deploy above is untouched, and the preview answers `X-Robots-Tag: noindex` |
+| Earlier preview | `6afac5df64f31efd5c4f6080` (v3.2: official CHOURAN mark, regenerated favicons). Superseded by the v3.3 preview above |
+| Live state | apex `200`, `/fr/` `200`, redirects one hop, TLS 1.3, 28/28 tests, W3C 0 errors |
 | TLS | Let's Encrypt, `CN=abderrahimchouran.ma`, SAN `+ www`, valid 2026-11-13 → **2027-02-11**, TLS 1.3, auto-renewed by Netlify |
 | HTTPS | **Force HTTPS on** (`force_ssl: true`): `http://` answers `301` to `https://` on both hosts |
 

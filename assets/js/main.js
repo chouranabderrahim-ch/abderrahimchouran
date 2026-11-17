@@ -7,6 +7,12 @@
     if (DEBUG) console.debug("[chouran]", ...args);
   };
 
+  /* The two documents share one script: keep its labels in the page language. */
+  const isFrench = document.documentElement.lang.toLowerCase().startsWith("fr");
+  const menuLabel = isFrench
+    ? { open: "Ouvrir le menu", close: "Fermer le menu" }
+    : { open: "فتح القائمة", close: "إغلاق القائمة" };
+
   /* ── 1. Sticky header: subtle separation once the page scrolls ───────── */
   const header = document.getElementById("site-header");
   if (header) {
@@ -27,7 +33,7 @@
   if (toggle && menu) {
     const setOpen = (open) => {
       toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
+      toggle.setAttribute("aria-label", open ? menuLabel.close : menuLabel.open);
       menu.hidden = !open;
     };
 
@@ -64,7 +70,7 @@
 
   const playVideo = (button) => {
     const id = button.dataset.video;
-    const title = button.dataset.videoTitle || "درس بالفيديو";
+    const title = button.dataset.videoTitle || (isFrench ? "Leçon en vidéo" : "درس بالفيديو");
     const item = button.closest(".video-item");
     if (!id || !item) return;
 
