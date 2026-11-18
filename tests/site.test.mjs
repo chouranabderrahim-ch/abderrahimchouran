@@ -327,14 +327,28 @@ test("SEO/schema: opening hours match the verified Google Business Profile", () 
   assert.ok(html.includes("09:00–15:00"));
 });
 
-test("names: every Latin and reordered Arabic variant Google must match is published", () => {
+test("names: the visible spellings stay, and every variant Google must match is still declared", () => {
   /* Real text, not only schema: Google matches queries against visible content. */
   const text = html
     .replace(/<script[\s\S]*?<\/script>/g, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ");
 
+  /* The sentence that listed every graphie in the body was removed on request;
+     the spellings that are actually used elsewhere must still be visible. */
   const visible = [
+    "عبد الرحيم شوران",
+    "شوران عبدالرحيم",
+    "Abderrahim Chouran",
+    "Chouran Abderrahim",
+  ];
+  for (const variant of visible) assert.ok(text.includes(variant), `missing visible name: ${variant}`);
+  assert.ok(!text.includes("يُكتب الاسم"), "the removed name-variants sentence must stay gone");
+  assert.ok(!text.includes("أوطو إيكول شوران"), "the removed transliteration must stay gone");
+  assert.ok(!text.includes("الاسم الرسمي للمؤسسة هو"), "the removed official-name sentence must stay gone");
+
+  /* Alternative spellings remain in the structured data for search engines. */
+  const schemaNames = [
     "عبد الرحيم شوران",
     "شوران عبد الرحيم",
     "عبدالرحيم شوران",
@@ -342,10 +356,8 @@ test("names: every Latin and reordered Arabic variant Google must match is publi
     "Abderrahim Chouran",
     "Chouran Abderrahim",
   ];
-  for (const variant of visible) assert.ok(text.includes(variant), `missing visible name: ${variant}`);
-
   const declared = [person.name, ...person.alternateName, ...school.alternateName];
-  for (const variant of visible) assert.ok(declared.includes(variant), `missing schema name: ${variant}`);
+  for (const variant of schemaNames) assert.ok(declared.includes(variant), `missing schema name: ${variant}`);
 
   /* Google Business Profile spells the school in Latin; keep it aligned. */
   assert.ok(school.alternateName.includes("Auto Ecole Chouran"));
@@ -354,6 +366,20 @@ test("names: every Latin and reordered Arabic variant Google must match is publi
     html,
     /<span lang="fr" dir="ltr"[^>]*>Abderrahim Chouran — Auto-école Chouran, Tamesna &amp; Témara<\/span>/,
   );
+});
+
+test("French page: the alternative-spellings sentence is gone, the declared names stay", () => {
+  const text = fr
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
+  assert.ok(!text.includes("Autres graphies du nom"), "the removed French sentence must stay gone");
+  assert.ok(!text.includes("nom utilisé sur Google Maps"), "the removed French sentence must stay gone");
+  assert.ok(text.includes("Abderrahim Chouran"), "the director's name must stay visible");
+  assert.ok(text.includes("Auto-école Chouran"), "the school name must stay visible");
+  /* The spellings themselves remain declared for search engines. */
+  assert.ok(frNode("Person").alternateName.includes("Chouran Abderrahim"));
+  assert.ok(frNode("EducationalOrganization").alternateName.includes("Auto Ecole Chouran"));
 });
 
 test("snippet: title within 60 characters, description within 155, big image previews", () => {
