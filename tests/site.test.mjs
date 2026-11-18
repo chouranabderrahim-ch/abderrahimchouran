@@ -15,6 +15,9 @@ const js = read("assets/js/main.js");
 const css = read("assets/css/site.css");
 
 const DOMAIN = "https://abderrahimchouran.ma/";
+/* Owner-supplied, authoritative Google Maps destination (Annour 1 branch).
+   The short link must be used verbatim: no coordinates, no guessed Place ID. */
+const MAPS_URL = "https://maps.app.goo.gl/bjNWZtAfN96qjHrq6";
 const ld = JSON.parse(
   html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
 );
@@ -188,7 +191,7 @@ test("branch gallery: three self-hosted photos with descriptive alt text", () =>
   const alts = [...gallery.matchAll(/alt="([^"]*)"/g)].map((m) => m[1]);
   assert.equal(alts.length, 3);
   for (const alt of alts) assert.ok(alt.length > 20, `alt text too thin: ${alt}`);
-  assert.match(gallery, /maps\.google\.com\/\?cid=14707649648784196405/);
+  assert.match(gallery, /https:\/\/maps\.app\.goo\.gl\/bjNWZtAfN96qjHrq6/);
   assert.ok(gallery.includes("العنوان"), "the address heading is missing");
   assert.ok(gallery.includes("أوقات العمل"), "the hours heading is missing");
   assert.ok(!gallery.includes("العنوان وأوقات العمل"), "the old combined heading must be gone");
@@ -200,6 +203,34 @@ test("branch gallery: three self-hosted photos with descriptive alt text", () =>
   assert.ok(!gallery.includes("واتساب —"), "the stray dash after WhatsApp must be gone");
   assert.match(gallery, /<bdi dir="ltr">0661 53 97 12<\/bdi>/);
   assert.ok(gallery.includes("09:00–13:00"), "the branch card must state the verified hours");
+});
+
+test("Google Maps: every external destination is the owner-supplied share URL, verbatim", () => {
+  const bad = "cid=14707649648784196405";
+  for (const [doc, label, hl] of [[html, "AR", "ar"], [fr, "FR", "fr"]]) {
+    const hrefs = [...doc.matchAll(/href="(https:\/\/maps[^"]*)"/g)].map((m) => m[1]);
+    assert.equal(hrefs.length, 4, `${label}: four navigational map links`);
+    for (const href of hrefs) assert.equal(href, MAPS_URL, `${label}: unexpected destination ${href}`);
+
+    /* No legacy place link and no generated alternative (coordinates, /dir, /place). */
+    assert.ok(!doc.includes(bad), `${label}: the old cid link must be gone`);
+    assert.ok(!/href="https:\/\/maps[^"]*(?:[?&]q=|dir\/|place\/)/.test(doc), `${label}: no generated destination`);
+
+    /* The embedded map is out of scope: coordinates, marker and zoom stay byte-identical. */
+    const iframe = doc.match(/<iframe\s+src="([^"]*google\.com\/maps[^"]*)"/);
+    assert.ok(iframe, `${label}: the map embed must stay`);
+    assert.equal(
+      iframe[1],
+      `https://www.google.com/maps?q=33.8458269,-6.9393279&amp;z=17&amp;hl=${hl}&amp;output=embed`,
+      `${label}: the embed must not change`,
+    );
+
+    /* Structured data points at the same destination: hasMap + two sameAs entries. */
+    assert.equal(doc.split(MAPS_URL).length - 1, 7, `${label}: hasMap, two sameAs and four links`);
+  }
+  assert.equal(school.hasMap, MAPS_URL);
+  assert.equal(school.sameAs.filter((u) => u === MAPS_URL).length, 1);
+  assert.equal(person.sameAs.filter((u) => u === MAPS_URL).length, 1);
 });
 
 test("working hours: seven independent cards with the exact verified shifts", () => {
@@ -265,7 +296,7 @@ test("SEO/schema: founder, map, channel and Arabic name are declared", () => {
   assert.ok(school.sameAs.some((url) => url.includes("facebook.com/chouran.auto")));
   assert.ok(person.sameAs.some((url) => url.includes("youtube.com/@ChouranAbderrahim")));
   assert.ok(!html.includes("facebook.com/ChouranAbderrahim"), "old Facebook page must be gone");
-  assert.ok(school.hasMap.includes("cid=14707649648784196405"));
+  assert.equal(school.hasMap, MAPS_URL, "the structured map URL must be the owner-supplied share link");
   assert.ok(school.address.addressCountry === "MA");
   assert.deepEqual(school.knowsLanguage, ["ar", "fr"]);
   assert.equal(website.publisher["@id"], person["@id"]);

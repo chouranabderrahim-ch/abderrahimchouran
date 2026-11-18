@@ -39,8 +39,8 @@ The site answers immediately on `https://<site-name>.netlify.app`.
 | Fallback URL | <https://abderrahimchouran.netlify.app/> (same deploy, stays reachable) |
 | Custom domain | `abderrahimchouran.ma` (primary) + alias `www.abderrahimchouran.ma` → 301 to the apex |
 | First deploy | `6af79c3a5ff7e74ce880f00c` |
-| Latest deploy | `6afc2141ec73d53828da6209` (v3.4, 2026-11-17: «عمالة الصخيرات تمارة» / «préfecture de Skhirat-Témara» nomenclature, seven independent working-hours cards) |
-| Previous deploy | `6afabc46ae75cc030062d29c` (v3.3 Phase C content, 2026-11-16) · `6afabb1d4eaa32cc54ef8d37` (v3, before the `srcset` fix) · v2 was `6af96853ec70ff5fd7b07e02` |
+| Latest deploy | `6afd59ab9d5a1f65aa6d7a09` (v3.5, 2026-11-18: every Google Maps destination now uses the owner-supplied share link `maps.app.goo.gl/bjNWZtAfN96qjHrq6`) |
+| Previous deploy | `6afc2141ec73d53828da6209` (v3.4: prefecture nomenclature + seven hours cards) · `6afabc46ae75cc030062d29c` (v3.3 Phase C content) · `6afabb1d4eaa32cc54ef8d37` (v3, before the `srcset` fix) · v2 was `6af96853ec70ff5fd7b07e02` |
 | Superseded preview | `6afc0c351adf879f775ae07d` (v3.3 Phase C: address/hours split, brand contact card, French video lessons) — its content shipped to production inside v3.4 |
 | Earlier preview | `6afac5df64f31efd5c4f6080` (v3.2: official CHOURAN mark, regenerated favicons). Superseded by the v3.3 preview above |
 | Live state | apex `200`, `/fr/` `200`, redirects one hop, TLS 1.3, 29/29 tests, W3C 0 errors |
