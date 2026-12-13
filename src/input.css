@@ -206,58 +206,38 @@
     @apply grid size-9 shrink-0 place-items-center rounded-xl bg-navy-900 text-amber-400;
   }
 
-  /* ── Working hours: seven independent day cards ───────────────────── */
+  /* ── Working hours: four grouped schedule rows ────────────────────── */
 
-  .hours-grid {
-    @apply mt-5 grid gap-2.5 sm:grid-cols-2;
+  .hours-list {
+    @apply mt-5 divide-y divide-mist-200 border-t border-mist-200 text-sm;
   }
 
-  .hours-card {
-    @apply flex min-h-32 flex-col rounded-xl border border-mist-200 bg-mist-50 p-3.5 transition-colors hover:border-mist-300 lg:min-h-40;
-  }
-
-  .hours-card-head {
-    @apply flex items-center justify-between gap-2;
+  .hours-row {
+    @apply flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4;
   }
 
   .hours-day-name {
     @apply text-sm font-bold text-navy-900;
   }
 
-  .hours-shift {
-    @apply mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 lg:flex-col lg:items-start lg:gap-1;
-  }
-
-  .hours-shift-label {
-    @apply inline-flex items-center gap-1.5 text-[0.7rem] font-semibold text-navy-800/70;
-  }
-
-  .hours-shift-icon {
-    @apply size-3.5 shrink-0;
-  }
-
-  .hours-shift-icon.is-morning {
-    @apply text-amber-600;
-  }
-
-  .hours-shift-icon.is-evening {
-    @apply text-navy-800/40;
-  }
-
-  .hours-note {
-    @apply mt-2 text-[0.7rem] font-medium text-navy-800/70;
-  }
-
-  .hours-card-closed {
-    @apply justify-between border-closed-200 bg-closed-50;
-  }
-
   .hours-day-name-closed {
     @apply text-closed-600;
   }
 
-  .time-pill {
-    @apply inline-flex items-center rounded-lg border border-mist-200 bg-white px-2 py-1 text-xs font-semibold tabular-nums whitespace-nowrap text-navy-900;
+  .hours-slot {
+    @apply inline-flex flex-col items-start rounded-lg bg-white px-2.5 py-1 ring-1 ring-mist-200 ring-inset;
+  }
+
+  .hours-slot-evening {
+    @apply bg-amber-400/10 ring-amber-500/25;
+  }
+
+  .hours-slot-label {
+    @apply text-[0.65rem] font-medium leading-tight text-navy-800/70;
+  }
+
+  .hours-time {
+    @apply text-[0.8rem] font-semibold leading-tight tabular-nums text-navy-900;
     direction: ltr;
     unicode-bidi: isolate;
   }

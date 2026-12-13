@@ -15,9 +15,14 @@ const js = read("assets/js/main.js");
 const css = read("assets/css/site.css");
 
 const DOMAIN = "https://abderrahimchouran.ma/";
-/* Owner-supplied, authoritative Google Maps destination (Annour 1 branch).
-   The short link must be used verbatim: no coordinates, no guessed Place ID. */
+/* Owner-supplied, authoritative Google Maps destinations (Annour 1 branch).
+   Both short links resolve to the same place (CID 0xda71155cd48ed9f:0xcc1c116e5cae4335).
+   The share links must be used verbatim: no coordinates, no guessed Place ID. */
 const MAPS_URL = "https://maps.app.goo.gl/bjNWZtAfN96qjHrq6";
+/* Latest owner-supplied share link, used by the "open in Maps" button. */
+const BUTTON_MAPS_URL = "https://maps.app.goo.gl/4VzARW35J95FRGcX8";
+/* Owner-supplied official NARSA learning platform. Exact URL, no variant. */
+const PERMINOU_URL = "https://perminou.narsa.gov.ma/accounts/signin/";
 const ld = JSON.parse(
   html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
 );
@@ -146,8 +151,99 @@ test("published branch statistics are quoted with their source and period", () =
   assert.ok(html.includes("2025"));
 });
 
+test("PERMINOU–NARSA: the exact official login is integrated, labelled and safe", () => {
+  const block = section("perminou");
+  assert.ok(block.includes("منصة بيرمينو — NARSA"), "the resources heading is missing");
+  assert.ok(block.includes("منصة رسمية خارجية"), "the external-platform notice is missing");
+  assert.ok(!/<form|<input/i.test(block), "the school must not imitate the platform login or collect credentials");
+  assert.ok(!/<input[^>]+type="password"/i.test(html), "no password field may ship on the site");
+
+  const anchors = [
+    ...html.matchAll(
+      /<a href="https:\/\/perminou\.narsa\.gov\.ma\/accounts\/signin\/"[^>]*>([\s\S]*?)<\/a>/g,
+    ),
+  ];
+  assert.equal(anchors.length, 1, "one direct external login link, used verbatim");
+  const [full, inner] = anchors[0];
+  assert.match(full, /target="_blank"/, "the platform opens in a new tab");
+  assert.match(full, /rel="noopener noreferrer"/, "the external link must be hardened");
+  assert.ok(inner.includes("الدخول إلى منصة بيرمينو – NARSA"), "the Arabic label is missing");
+  assert.ok(inner.includes("يفتح في تبويب جديد"), "the new-tab indication is not announced");
+
+  assert.equal(webpage.relatedLink, PERMINOU_URL, "WebPage.relatedLink must carry the same URL");
+  assert.equal((html.match(/href="#perminou"/g) || []).length, 3, "desktop nav, mobile menu and footer");
+  assert.ok(!read("sitemap.xml").toLowerCase().includes("perminou"), "an external login must not be submitted as a page");
+});
+
+test("French page: PERMINOU–NARSA keeps the exact URL and the French label", () => {
+  const anchor = fr.match(
+    /<a href="https:\/\/perminou\.narsa\.gov\.ma\/accounts\/signin\/"[^>]*>([\s\S]*?)<\/a>/,
+  );
+  assert.ok(anchor, "the PERMINOU link is missing from the French page");
+  assert.match(anchor[0], /target="_blank"/);
+  assert.match(anchor[0], /rel="noopener noreferrer"/);
+  assert.ok(anchor[1].includes("Accès à la plateforme PERMINOU – NARSA"), "the French label is missing");
+  assert.ok(anchor[1].includes("s'ouvre dans un nouvel onglet"), "the new-tab indication is not announced");
+  assert.equal(frNode("WebPage").relatedLink, PERMINOU_URL);
+
+  const start = fr.indexOf('id="perminou"');
+  const block = fr.slice(start, fr.indexOf("</section>", start));
+  assert.ok(block.includes("Plateforme officielle externe"), "the external-platform notice is missing");
+  assert.ok(!/<form|<input/i.test(block), "no credential form may be imitated");
+  assert.equal((fr.match(/href="#perminou"/g) || []).length, 3, "desktop nav, mobile menu and footer");
+});
+
+test("official resources: only verified NARSA destinations are published", () => {
+  /* Verified during this task: each URL answered 200 and served matching content.
+     narsa.gov.ma (apex) and khadamat.narsa.gov.ma did not resolve, so they stay out. */
+  const official = [
+    ["index.html", "https://www.narsa.ma/ar"],
+    ["index.html", "https://www.narsa-securiteroutiere.ma/ar/"],
+    ["index.html", "https://khadamatnarsa.ma/ar/services/mutation-de-vehicules"],
+    ["fr/index.html", "https://www.narsa.ma/fr"],
+    ["fr/index.html", "https://www.narsa-securiteroutiere.ma/fr/"],
+    ["fr/index.html", "https://www.narsa-securiteroutiere.ma/fr/mutation-de-vehicules/"],
+  ];
+  const docs = { "index.html": html, "fr/index.html": fr };
+
+  for (const [file, url] of official) {
+    const doc = docs[file];
+    assert.ok(doc.includes(`<a href="${url}" target="_blank" rel="noopener noreferrer"`), `${file}: ${url} is not published safely`);
+  }
+
+  for (const [file, doc] of Object.entries(docs)) {
+    const sectionStart = doc.indexOf('id="perminou"');
+    assert.notEqual(sectionStart, -1, `${file}: the resources section is missing`);
+    const sectionBlock = doc.slice(sectionStart, doc.indexOf("</section>", sectionStart));
+    const listStart = sectionBlock.indexOf("<ul");
+    assert.notEqual(listStart, -1, `${file}: the verified-resources list is missing`);
+    const list = sectionBlock.slice(listStart, sectionBlock.indexOf("</ul>", listStart));
+    assert.ok(/روابط رسمية|Ressources officielles/.test(sectionBlock), `${file}: the list heading is missing`);
+
+    const hrefs = [...list.matchAll(/href="(https:\/\/[^"]+)"/g)].map((m) => m[1]);
+    assert.equal(hrefs.length, 3, `${file}: exactly three verified resources`);
+    for (const href of hrefs) {
+      const host = new URL(href).hostname;
+      assert.ok(
+        ["www.narsa.ma", "www.narsa-securiteroutiere.ma", "khadamatnarsa.ma"].includes(host),
+        `${file}: ${host} is not a verified official host`,
+      );
+      assert.ok(href.startsWith("https://"), `${file}: ${href} must not downgrade to http`);
+    }
+    assert.ok(!list.includes("narsa.gov.ma"), `${file}: the unresolved NARSA apex must not be linked`);
+    assert.ok(
+      /لا تديرها ولا تمثلها|ne les gère pas/.test(sectionBlock),
+      `${file}: the non-affiliation notice is missing`,
+    );
+  }
+
+  assert.ok(html.includes("نقل ملكية المركبة (البطاقة الرمادية)"), "the Arabic transfer title is missing");
+  assert.ok(!html.includes("(البطاقة الرمادية) — بالفرنسية"), "the Arabic page must no longer claim a French-only guide");
+  assert.ok(!/https?:\/\/(?:www\.)?chouran\.ma\//.test(html), "no link may point at the unrelated chouran.ma domain");
+});
+
 test("navigation: every section is reachable on desktop, mobile and footer", () => {
-  for (const id of ["about", "videos", "formation", "inscription", "contact"]) {
+  for (const id of ["about", "videos", "perminou", "formation", "inscription", "contact"]) {
     const count = (html.match(new RegExp(`href="#${id}"`, "g")) || []).length;
     assert.ok(count >= 3, `#${id} has only ${count} entry points`);
   }
@@ -195,10 +291,11 @@ test("branch gallery: three self-hosted photos with descriptive alt text", () =>
   assert.ok(gallery.includes("العنوان"), "the address heading is missing");
   assert.ok(gallery.includes("أوقات العمل"), "the hours heading is missing");
   assert.ok(!gallery.includes("العنوان وأوقات العمل"), "the old combined heading must be gone");
-  assert.equal((gallery.match(/class="time-pill"/g) || []).length, 11, "eleven open shifts across seven day cards");
+  assert.equal((gallery.match(/class="hours-row"/g) || []).length, 4, "four grouped schedule rows");
+  assert.equal((gallery.match(/class="hours-time"/g) || []).length, 5, "five time values: two shifts Mon–Thu, two shifts Fri, one continuous Saturday");
   assert.equal((gallery.match(/class="time-closed"/g) || []).length, 1, "Sunday must be flagged closed");
   assert.ok(gallery.includes("مغلق"), "the closed label is missing");
-  assert.match(gallery, /<span dir="ltr" class="time-pill">09:00–13:00<\/span>/);
+  assert.match(gallery, /<span dir="ltr" class="hours-time">09:00–13:00<\/span>/);
   assert.equal((gallery.match(/class="social-badge/g) || []).length, 4, "four brand icons");
   assert.ok(!gallery.includes("واتساب —"), "the stray dash after WhatsApp must be gone");
   assert.match(gallery, /<bdi dir="ltr">0661 53 97 12<\/bdi>/);
@@ -210,66 +307,160 @@ test("Google Maps: every external destination is the owner-supplied share URL, v
   for (const [doc, label, hl] of [[html, "AR", "ar"], [fr, "FR", "fr"]]) {
     const hrefs = [...doc.matchAll(/href="(https:\/\/maps[^"]*)"/g)].map((m) => m[1]);
     assert.equal(hrefs.length, 4, `${label}: four navigational map links`);
-    for (const href of hrefs) assert.equal(href, MAPS_URL, `${label}: unexpected destination ${href}`);
+    for (const href of hrefs) {
+      assert.ok(
+        href === MAPS_URL || href === BUTTON_MAPS_URL,
+        `${label}: unexpected destination ${href}`,
+      );
+    }
+    /* The CTA is the only anchor that moved to the new owner-supplied link. */
+    const cta = doc.match(/<a href="(https:\/\/maps[^"]*)"[^>]*class="btn btn-solid">/);
+    assert.ok(cta, `${label}: the map CTA must stay a map link`);
+    assert.equal(cta[1], BUTTON_MAPS_URL, `${label}: the button must open the new listing link`);
+    assert.equal(
+      hrefs.filter((href) => href === BUTTON_MAPS_URL).length,
+      1,
+      `${label}: exactly one map link uses the new share URL`,
+    );
 
-    /* No legacy place link and no generated alternative (coordinates, /dir, /place). */
-    assert.ok(!doc.includes(bad), `${label}: the old cid link must be gone`);
+    /* The listing CID is allowed in the embed only: no navigational href may use it. */
+    const linkTargets = [...doc.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+    assert.ok(!linkTargets.some((href) => href.includes(bad)), `${label}: no href may use the embed cid`);
     assert.ok(!/href="https:\/\/maps[^"]*(?:[?&]q=|dir\/|place\/)/.test(doc), `${label}: no generated destination`);
 
-    /* The embedded map is out of scope: coordinates, marker and zoom stay byte-identical. */
+    /* The embed now targets the verified listing (so its own "open in Maps" control
+       reaches the business profile) while zoom and locale stay unchanged. */
     const iframe = doc.match(/<iframe\s+src="([^"]*google\.com\/maps[^"]*)"/);
     assert.ok(iframe, `${label}: the map embed must stay`);
     assert.equal(
       iframe[1],
-      `https://www.google.com/maps?q=33.8458269,-6.9393279&amp;z=17&amp;hl=${hl}&amp;output=embed`,
-      `${label}: the embed must not change`,
+      `https://www.google.com/maps?cid=14707649648784196405&amp;z=17&amp;hl=${hl}&amp;output=embed`,
+      `${label}: the embed must target the listing`,
     );
 
-    /* Structured data points at the same destination: hasMap + two sameAs entries. */
-    assert.equal(doc.split(MAPS_URL).length - 1, 7, `${label}: hasMap, two sameAs and four links`);
+    /* Structured data points at the same destination: hasMap + two sameAs entries.
+       Those stay on the previously verified share link (frozen, same place). */
+    assert.equal(
+      doc.split(MAPS_URL).length - 1,
+      6,
+      `${label}: hasMap, two sameAs and three links`,
+    );
+    assert.equal(
+      doc.split(BUTTON_MAPS_URL).length - 1,
+      1,
+      `${label}: the new share link is used by the button only`,
+    );
   }
   assert.equal(school.hasMap, MAPS_URL);
   assert.equal(school.sameAs.filter((u) => u === MAPS_URL).length, 1);
   assert.equal(person.sameAs.filter((u) => u === MAPS_URL).length, 1);
 });
 
-test("working hours: seven independent cards with the exact verified shifts", () => {
-  const cards = [...html.matchAll(/<li class="hours-card[^"]*">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
-  assert.equal(cards.length, 7, "one card per day, Monday through Sunday");
-
-  const days = [...html.matchAll(/class="hours-day-name[^"]*">([^<]+)</g)].map((m) => m[1].trim());
-  assert.deepEqual(days, ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]);
-  assert.ok(!html.includes("الاثنين – الخميس"), "Monday to Thursday must not be grouped in one card");
-
-  const shifts = cards.map((card) =>
-    [...card.matchAll(/class="time-pill">([^<]+)</g)].map((m) => m[1]),
+test("working hours: four grouped rows with the exact verified shifts", () => {
+  const list = html.slice(
+    html.indexOf('<dl class="hours-list">'),
+    html.indexOf("</dl>", html.indexOf('<dl class="hours-list">')),
   );
-  assert.deepEqual(shifts, [
-    ["09:00–13:00", "15:00–20:00"],
-    ["09:00–13:00", "15:00–20:00"],
-    ["09:00–13:00", "15:00–20:00"],
+  assert.ok(list, "the grouped hours list is missing");
+  assert.ok(!html.includes("hours-grid"), "the old seven-card grid must be gone");
+
+  const rows = list.split('<div class="hours-row">').slice(1);
+  assert.equal(rows.length, 4, "four grouped sections, not one card per day");
+
+  const days = [...list.matchAll(/<dt class="hours-day-name[^"]*">([^<]+)</g)].map((m) => m[1].trim());
+  assert.deepEqual(days, ["الاثنين – الخميس", "الجمعة", "السبت", "الأحد"]);
+
+  const times = rows.map((row) => [...row.matchAll(/class="hours-time">([^<]+)</g)].map((m) => m[1]));
+  assert.deepEqual(times, [
     ["09:00–13:00", "15:00–20:00"],
     ["09:00–12:30", "15:00–20:00"],
     ["09:00–15:00"],
     [],
   ]);
 
+  /* Monday–Thursday share one section with both shifts. */
+  assert.equal((rows[0].match(/hours-slot-evening/g) || []).length, 1);
+  /* Friday keeps its own section with the shorter morning. */
+  assert.ok(rows[1].includes("09:00–12:30"));
   /* Saturday: a single continuous period, never a made-up evening shift. */
-  assert.equal((cards[5].match(/is-evening/g) || []).length, 0);
-  assert.equal((cards[5].match(/is-morning/g) || []).length, 1);
+  assert.equal((rows[2].match(/hours-slot-evening/g) || []).length, 0);
+  assert.ok(rows[2].includes("دوام متواصل"));
+  assert.ok(!rows[2].includes("15:00–20:00"), "Saturday must not show an afternoon shift");
 
   /* Sunday: closed, muted, no working period. */
-  assert.ok(html.includes('class="hours-card hours-card-closed"'), "Sunday needs the closed card styling");
-  assert.ok(cards[6].includes("hours-day-name-closed"));
-  assert.equal((cards[6].match(/class="time-closed"/g) || []).length, 1);
-  assert.equal((cards[6].match(/class="time-pill"/g) || []).length, 0);
+  assert.ok(rows[3].includes("hours-day-name-closed"));
+  assert.equal((rows[3].match(/class="time-closed"/g) || []).length, 1);
+  assert.ok(rows[3].includes("مغلق"));
+  assert.equal((rows[3].match(/class="hours-time"/g) || []).length, 0);
 
   /* Each shift is labelled and the periods are visually distinguished. */
-  assert.equal((html.match(/class="hours-shift"/g) || []).length, 11);
-  assert.equal((html.match(/class="hours-shift-label"/g) || []).length, 11);
-  assert.equal((html.match(/is-morning/g) || []).length, 6, "six morning periods");
-  assert.equal((html.match(/is-evening/g) || []).length, 5, "five evening periods");
-  assert.ok(html.includes("الفترة الصباحية") && html.includes("الفترة المسائية"));
+  assert.equal((list.match(/class="hours-slot-label"/g) || []).length, 5);
+  assert.equal((list.match(/class="hours-slot hours-slot-evening"/g) || []).length, 2);
+  assert.ok(list.includes("الفترة الصباحية") && list.includes("الفترة المسائية"));
+});
+
+test("bottom map: the embed's own control opens the listing, and no anchor fakes it", () => {
+  for (const [doc, label, hl] of [[html, "AR", "ar"], [fr, "FR", "fr"]]) {
+    const section = doc.match(/<section id="contact"[\s\S]*?<\/section>/)[0];
+    assert.equal((section.match(/<iframe/g) || []).length, 1, `${label}: one map embed in the bottom section`);
+    const src = section.match(/<iframe\s+src="([^"]+)"/)[1];
+    assert.equal(
+      src,
+      `https://www.google.com/maps?cid=14707649648784196405&amp;z=17&amp;hl=${hl}&amp;output=embed`,
+      `${label}: the embed must target the listing so Google's own button opens the profile`,
+    );
+    /* Google renders the visible "open in Maps" control from this src; the page
+       must not add a competing anchor with a coordinate destination. */
+    const anchors = [...section.matchAll(/href="(https:\/\/maps[^"]*)"/g)].map((m) => m[1]);
+    assert.deepEqual(
+      anchors.sort(),
+      ["https://maps.app.goo.gl/4VzARW35J95FRGcX8", "https://maps.app.goo.gl/bjNWZtAfN96qjHrq6"].sort(),
+      `${label}: only the two owner share links stay in the section`,
+    );
+    assert.ok(
+      !/href="[^"]*(?:[?&](?:amp;)?(?:q=|cid=|ll=)|dir\/|place\/)/.test(section),
+      `${label}: no anchor may point at a raw coordinate, pin or place path`,
+    );
+  }
+});
+
+test("contact hours: four grouped Arabic rows, no running sentence", () => {
+  const section = html.match(/<section id="contact"[\s\S]*?<\/section>/)[0];
+  const block = section.slice(section.indexOf("أوقات العمل"), section.indexOf("</dl>"));
+  const rows = [...block.matchAll(/<dt class="font-semibold[^"]*">([^<]+)<\/dt>/g)].map((m) => m[1].trim());
+  assert.deepEqual(rows, ["الاثنين – الخميس", "الجمعة", "السبت", "الأحد"]);
+  assert.equal((block.match(/الفترة الصباحية/g) || []).length, 2, "two morning sessions");
+  assert.equal((block.match(/الفترة المسائية/g) || []).length, 2, "two afternoon sessions");
+  const times = [...block.matchAll(/<span dir="ltr"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(times, [
+    "09:00–13:00",
+    "15:00–20:00",
+    "09:00–12:30",
+    "15:00–20:00",
+    "09:00–15:00",
+  ]);
+  assert.ok(block.includes("مغلق"), "Sunday stays flagged closed");
+  assert.ok(!block.includes("·"), "the hours must not be a single dense line");
+  const visible = block.replace(/<[^>]+>/g, " ");
+  assert.ok(!/[A-Za-z]/.test(visible), "the hours block must be Arabic-only");
+});
+
+test("French contact hours mirror the grouped schedule", () => {
+  const section = fr.match(/<section id="contact"[\s\S]*?<\/section>/)[0];
+  const block = section.slice(section.indexOf("Horaires d'ouverture"), section.indexOf("</dl>"));
+  const rows = [...block.matchAll(/<dt class="font-semibold[^"]*">([^<]+)<\/dt>/g)].map((m) => m[1].trim());
+  assert.deepEqual(rows, ["Du lundi au jeudi", "Vendredi", "Samedi", "Dimanche"]);
+  assert.equal((block.match(/Matinée/g) || []).length, 2);
+  assert.equal((block.match(/Après-midi/g) || []).length, 2);
+  const times = [...block.matchAll(/<span dir="ltr"[^>]*>([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(times, [
+    "09:00–13:00",
+    "15:00–20:00",
+    "09:00–12:30",
+    "15:00–20:00",
+    "09:00–15:00",
+  ]);
+  assert.ok(block.includes("Fermé"));
 });
 
 test("fonts: self-hosted and preloaded, Google Fonts off the critical path", () => {
@@ -401,7 +592,7 @@ test("accessibility and hygiene: RTL, one H1, skip link, no placeholders", () =>
   assert.match(html, /<iframe[^>]+title="/);
   assert.ok(!/lorem ipsum|TODO|FIXME|placeholder/i.test(html), "placeholder token found");
   for (const tag of html.match(/<a [^>]*target="_blank"[^>]*>/g) || []) {
-    assert.match(tag, /rel="noopener"/);
+    assert.match(tag, /rel="noopener(?:\s+noreferrer)?"/);
   }
 });
 
@@ -629,21 +820,30 @@ test("French page: address, hours and contact cards mirror the Arabic design", (
   assert.ok(fr.includes("Adresse"));
   assert.ok(fr.includes("Horaires d'ouverture"));
   assert.ok(!fr.includes("Adresse et horaires"), "the old combined heading must be gone");
-  assert.equal((fr.match(/class="time-pill"/g) || []).length, 11, "eleven open shifts across seven day cards");
+  assert.equal((fr.match(/class="hours-row"/g) || []).length, 4, "four grouped schedule rows in French too");
+  assert.equal((fr.match(/class="hours-time"/g) || []).length, 5, "five time values in French too");
   assert.equal((fr.match(/class="time-closed"/g) || []).length, 1, "Sunday must be flagged closed");
   assert.ok(fr.includes("Fermé"));
   assert.ok(!fr.includes("province de Témara"), "the old French province wording must be gone");
   assert.ok(fr.includes("préfecture de Skhirat-Témara"));
 
-  const frCards = [...fr.matchAll(/<li class="hours-card[^"]*">([\s\S]*?)<\/li>/g)].map((m) => m[1]);
-  assert.equal(frCards.length, 7, "one card per day in French too");
-  const frDays = [...fr.matchAll(/class="hours-day-name[^"]*">([^<]+)</g)].map((m) => m[1].trim());
-  assert.deepEqual(frDays, ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]);
-  assert.ok(!fr.includes("Lundi – Jeudi"), "Monday to Thursday must not be grouped");
-  assert.equal((frCards[5].match(/is-evening/g) || []).length, 0, "Saturday keeps a single continuous period");
-  assert.ok(frCards[6].includes("hours-day-name-closed"));
-  assert.equal((fr.match(/class="hours-card hours-card-closed"/g) || []).length, 1);
-  assert.equal((fr.match(/class="hours-shift"/g) || []).length, 11);
+  const frList = fr.slice(
+    fr.indexOf('<dl class="hours-list">'),
+    fr.indexOf("</dl>", fr.indexOf('<dl class="hours-list">')),
+  );
+  const frRows = frList.split('<div class="hours-row">').slice(1);
+  assert.equal(frRows.length, 4, "four grouped sections in French");
+  const frDays = [...frList.matchAll(/<dt class="hours-day-name[^"]*">([^<]+)</g)].map((m) => m[1].trim());
+  assert.deepEqual(frDays, ["Du lundi au jeudi", "Vendredi", "Samedi", "Dimanche"]);
+  assert.equal(
+    (frRows[2].match(/class="hours-time"/g) || []).length,
+    1,
+    "Saturday keeps a single continuous period",
+  );
+  assert.equal((frRows[2].match(/hours-slot-evening/g) || []).length, 0);
+  assert.ok(frRows[2].includes("Journée continue"));
+  assert.ok(frRows[3].includes("hours-day-name-closed"));
+  assert.equal((fr.match(/class="hours-slot-label"/g) || []).length, 5);
   assert.ok(fr.includes("Matinée") && fr.includes("Après-midi"));
   assert.equal((fr.match(/class="social-badge/g) || []).length, 4, "four brand icons");
   assert.ok(!fr.includes("WhatsApp —"), "the stray dash after WhatsApp must be gone");

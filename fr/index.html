@@ -10,6 +10,7 @@
   <link rel="icon" href="../assets/img/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="../assets/img/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="../assets/img/logo-512.png">
   <link rel="canonical" href="https://abderrahimchouran.ma/fr/">
   <link rel="alternate" hreflang="ar-MA" href="https://abderrahimchouran.ma/">
   <link rel="alternate" hreflang="fr-MA" href="https://abderrahimchouran.ma/fr/">
@@ -258,6 +259,7 @@
         "primaryImageOfPage": {
           "@id": "https://abderrahimchouran.ma/#logo"
         },
+        "relatedLink": "https://perminou.narsa.gov.ma/accounts/signin/",
         "description": "École de conduite à Tamesna, près de Témara : permis A, B, C et EC, code de la route, horaires et inscription."
       }
     ]
@@ -288,6 +290,7 @@
         <a href="#moniteur" class="inline-flex items-center py-2 text-sm font-medium text-navy-800/80 transition-colors hover:text-navy-900">Le moniteur</a>
         <a href="#ecole" class="inline-flex items-center py-2 text-sm font-medium text-navy-800/80 transition-colors hover:text-navy-900">L'auto-école</a>
         <a href="#videos" class="inline-flex items-center py-2 text-sm font-medium text-navy-800/80 transition-colors hover:text-navy-900">Vidéos</a>
+        <a href="#perminou" class="hidden items-center py-2 text-sm font-medium text-navy-800/80 transition-colors hover:text-navy-900 lg:inline-flex">PERMINOU</a>
         <a href="#permis" class="inline-flex items-center py-2 text-sm font-medium text-navy-800/80 transition-colors hover:text-navy-900">Les permis</a>
         <a href="#methode" class="inline-flex items-center py-2 text-sm font-medium text-navy-800/80 transition-colors hover:text-navy-900">Méthode</a>
         <a href="#contact" class="inline-flex items-center py-2 text-sm font-medium text-navy-800/80 transition-colors hover:text-navy-900">Contact</a>
@@ -313,6 +316,7 @@
         <a href="#moniteur" class="rounded-lg px-3 py-3 text-base font-medium hover:bg-mist-50">Le moniteur</a>
         <a href="#ecole" class="rounded-lg px-3 py-3 text-base font-medium hover:bg-mist-50">L'auto-école</a>
         <a href="#videos" class="rounded-lg px-3 py-3 text-base font-medium hover:bg-mist-50">Vidéos</a>
+        <a href="#perminou" class="rounded-lg px-3 py-3 text-base font-medium hover:bg-mist-50">Plateforme PERMINOU – NARSA</a>
         <a href="#permis" class="rounded-lg px-3 py-3 text-base font-medium hover:bg-mist-50">Les permis</a>
         <a href="#methode" class="rounded-lg px-3 py-3 text-base font-medium hover:bg-mist-50">Méthode</a>
         <a href="#contact" class="rounded-lg px-3 py-3 text-base font-medium hover:bg-mist-50">Contact</a>
@@ -540,129 +544,55 @@
                 Horaires d'ouverture
               </h3>
 
-              <ul class="hours-grid">
-                <li class="hours-card">
-                  <div class="hours-card-head">
-                    <span class="hours-day-name">Lundi</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-morning"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"></path></svg>
-                      Matinée
+              <dl class="hours-list">
+                <div class="hours-row">
+                  <dt class="hours-day-name">Du lundi au jeudi</dt>
+                  <dd class="flex flex-wrap items-center gap-2">
+                    <span class="hours-slot">
+                      <span class="hours-slot-label">Matinée</span>
+                      <span dir="ltr" class="hours-time">09:00–13:00</span>
                     </span>
-                    <span dir="ltr" class="time-pill">09:00–13:00</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-evening"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                      Après-midi
+                    <span class="hours-slot hours-slot-evening">
+                      <span class="hours-slot-label">Après-midi</span>
+                      <span dir="ltr" class="hours-time">15:00–20:00</span>
                     </span>
-                    <span dir="ltr" class="time-pill">15:00–20:00</span>
-                  </div>
-                </li>
+                  </dd>
+                </div>
 
-                <li class="hours-card">
-                  <div class="hours-card-head">
-                    <span class="hours-day-name">Mardi</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-morning"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"></path></svg>
-                      Matinée
+                <div class="hours-row">
+                  <dt class="hours-day-name">Vendredi</dt>
+                  <dd class="flex flex-wrap items-center gap-2">
+                    <span class="hours-slot">
+                      <span class="hours-slot-label">Matinée</span>
+                      <span dir="ltr" class="hours-time">09:00–12:30</span>
                     </span>
-                    <span dir="ltr" class="time-pill">09:00–13:00</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-evening"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                      Après-midi
+                    <span class="hours-slot hours-slot-evening">
+                      <span class="hours-slot-label">Après-midi</span>
+                      <span dir="ltr" class="hours-time">15:00–20:00</span>
                     </span>
-                    <span dir="ltr" class="time-pill">15:00–20:00</span>
-                  </div>
-                </li>
+                  </dd>
+                </div>
 
-                <li class="hours-card">
-                  <div class="hours-card-head">
-                    <span class="hours-day-name">Mercredi</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-morning"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"></path></svg>
-                      Matinée
+                <div class="hours-row">
+                  <dt class="hours-day-name">Samedi</dt>
+                  <dd>
+                    <span class="hours-slot">
+                      <span class="hours-slot-label">Journée continue</span>
+                      <span dir="ltr" class="hours-time">09:00–15:00</span>
                     </span>
-                    <span dir="ltr" class="time-pill">09:00–13:00</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-evening"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                      Après-midi
-                    </span>
-                    <span dir="ltr" class="time-pill">15:00–20:00</span>
-                  </div>
-                </li>
+                  </dd>
+                </div>
 
-                <li class="hours-card">
-                  <div class="hours-card-head">
-                    <span class="hours-day-name">Jeudi</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-morning"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"></path></svg>
-                      Matinée
+                <div class="hours-row">
+                  <dt class="hours-day-name hours-day-name-closed">Dimanche</dt>
+                  <dd>
+                    <span class="time-closed">
+                      <span aria-hidden="true" class="size-1.5 rounded-full bg-current"></span>
+                      Fermé
                     </span>
-                    <span dir="ltr" class="time-pill">09:00–13:00</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-evening"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                      Après-midi
-                    </span>
-                    <span dir="ltr" class="time-pill">15:00–20:00</span>
-                  </div>
-                </li>
-
-                <li class="hours-card">
-                  <div class="hours-card-head">
-                    <span class="hours-day-name">Vendredi</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-morning"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"></path></svg>
-                      Matinée
-                    </span>
-                    <span dir="ltr" class="time-pill">09:00–12:30</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-evening"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                      Après-midi
-                    </span>
-                    <span dir="ltr" class="time-pill">15:00–20:00</span>
-                  </div>
-                </li>
-
-                <li class="hours-card">
-                  <div class="hours-card-head">
-                    <span class="hours-day-name">Samedi</span>
-                  </div>
-                  <div class="hours-shift">
-                    <span class="hours-shift-label">
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="hours-shift-icon is-morning"><circle cx="12" cy="12" r="4"></circle><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke-linecap="round"></path></svg>
-                      Matinée
-                    </span>
-                    <span dir="ltr" class="time-pill">09:00–15:00</span>
-                  </div>
-                  <p class="hours-note">Horaire continu, sans séance l'après-midi.</p>
-                </li>
-
-                <li class="hours-card hours-card-closed">
-                  <div class="hours-card-head">
-                    <span class="hours-day-name hours-day-name-closed">Dimanche</span>
-                    <span class="time-closed">Fermé</span>
-                  </div>
-                  <p class="hours-note">Aucun cours le dimanche.</p>
-                </li>
-              </ul>
+                  </dd>
+                </div>
+              </dl>
 
               <p class="mt-4 text-xs leading-relaxed text-navy-800/55">
                 Horaires identiques à ceux de la fiche Google Maps de l'auto-école ; ils peuvent
@@ -848,6 +778,74 @@
             </button>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <!-- ═══════════ PERMINOU / NARSA ═══════════ -->
+    <section id="perminou" class="section bg-white">
+      <div class="container-page">
+        <div class="rounded-3xl border border-mist-200 bg-mist-50 p-6 sm:p-10 lg:p-12">
+          <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+            <div>
+              <p class="eyebrow">Plateforme officielle externe</p>
+              <h2 class="h2 mt-3">Plateforme PERMINOU — NARSA</h2>
+              <p class="mt-4 max-w-2xl text-base leading-relaxed text-navy-800/75">
+                PERMINOU est la plateforme numérique de l'Agence nationale de la sécurité
+                routière (NARSA) dédiée à la formation théorique à distance : les axes du code
+                de la route et des tests d'entraînement pour préparer l'examen théorique du
+                permis. Elle vous aide à revoir les leçons entre les séances.
+              </p>
+              <p class="mt-3 max-w-2xl text-sm leading-relaxed text-navy-800/70">
+                L'accès se fait avec un compte personnel. L'auto-école Chouran accompagne la
+                préparation en salle, mais ne gère pas la plateforme et ne demande aucun
+                identifiant ni mot de passe.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-navy-900 p-6 text-white sm:p-8">
+              <p class="text-sm font-semibold text-amber-400">Lien officiel direct</p>
+              <p class="mt-2 text-sm leading-relaxed text-white/75">
+                Ouvrez la page de connexion officielle de PERMINOU dans un nouvel onglet,
+                puis utilisez le compte dont vous disposez.
+              </p>
+              <a href="https://perminou.narsa.gov.ma/accounts/signin/" target="_blank" rel="noopener noreferrer" class="btn btn-solid mt-5 w-full">
+                Accès à la plateforme PERMINOU – NARSA
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4"><path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <span class="sr-only">(s'ouvre dans un nouvel onglet)</span>
+              </a>
+              <p class="mt-3 text-xs leading-relaxed text-white/60">
+                Lien externe officiel de la NARSA. Ne partagez jamais votre mot de passe.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-8 border-t border-mist-200 pt-6">
+            <p class="text-sm font-semibold text-navy-900">Ressources officielles vérifiées</p>
+            <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+              <li>
+                <a href="https://www.narsa.ma/fr" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 rounded-xl border border-mist-200 bg-white px-4 py-3 text-sm font-medium leading-relaxed text-navy-900 transition-colors hover:border-amber-300 hover:text-amber-800">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 size-4 shrink-0"><path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Site officiel de la NARSA<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.narsa-securiteroutiere.ma/fr/" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 rounded-xl border border-mist-200 bg-white px-4 py-3 text-sm font-medium leading-relaxed text-navy-900 transition-colors hover:border-amber-300 hover:text-amber-800">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 size-4 shrink-0"><path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Portail de la sécurité routière<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></span>
+                </a>
+              </li>
+              <li>
+                <a href="https://www.narsa-securiteroutiere.ma/fr/mutation-de-vehicules/" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 rounded-xl border border-mist-200 bg-white px-4 py-3 text-sm font-medium leading-relaxed text-navy-900 transition-colors hover:border-amber-300 hover:text-amber-800">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-0.5 size-4 shrink-0"><path d="M14 4h6v6M20 4l-9 9M19 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  <span>Mutation de véhicule (carte grise)<span class="sr-only"> (s'ouvre dans un nouvel onglet)</span></span>
+                </a>
+              </li>
+            </ul>
+            <p class="mt-3 text-xs leading-relaxed text-navy-800/60">
+              Sites gouvernementaux externes, ouverts dans un nouvel onglet. L'auto-école Chouran ne les gère pas et ne les représente pas.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1130,14 +1128,61 @@
                 <span class="block text-base font-medium text-white/80">Résidence Annour 1, GH 02, Immeuble 14, Appartement 01</span>
                 <span class="block text-base font-medium text-white/80">Devant l'arrêt de bus, Tamesna 12200 — près de Témara</span>
               </p>
-              <p class="mt-4 text-sm leading-relaxed text-white/70">
-                <span class="font-semibold text-white">Horaires :</span>
-                lundi–jeudi <span dir="ltr">09:00–13:00</span> et <span dir="ltr">15:00–20:00</span> ·
-                vendredi <span dir="ltr">09:00–12:30</span> et <span dir="ltr">15:00–20:00</span> ·
-                samedi <span dir="ltr">09:00–15:00</span> · dimanche fermé.
-              </p>
+              <div class="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-4 sm:p-5">
+                <p class="flex items-center gap-2 text-sm font-semibold text-white">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="size-4 shrink-0 text-amber-400"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5v4.7l3.1 1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  Horaires d'ouverture
+                  <span class="ms-auto text-[0.7rem] font-medium text-white/40">Heure locale</span>
+                </p>
+                <dl class="mt-3 divide-y divide-white/[0.07] text-sm">
+                  <div class="flex flex-col gap-2 py-3 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <dt class="font-semibold text-white/90">Du lundi au jeudi</dt>
+                    <dd class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex flex-col items-start rounded-lg bg-white/[0.07] px-2.5 py-1">
+                        <span class="text-[0.65rem] font-medium leading-tight text-white/60">Matinée</span>
+                        <span dir="ltr" class="text-[0.8rem] font-semibold leading-tight tabular-nums text-white">09:00–13:00</span>
+                      </span>
+                      <span class="inline-flex flex-col items-start rounded-lg bg-amber-400/10 px-2.5 py-1 ring-1 ring-inset ring-amber-400/20">
+                        <span class="text-[0.65rem] font-medium leading-tight text-amber-200/80">Après-midi</span>
+                        <span dir="ltr" class="text-[0.8rem] font-semibold leading-tight tabular-nums text-amber-100">15:00–20:00</span>
+                      </span>
+                    </dd>
+                  </div>
+                  <div class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <dt class="font-semibold text-white/90">Vendredi</dt>
+                    <dd class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex flex-col items-start rounded-lg bg-white/[0.07] px-2.5 py-1">
+                        <span class="text-[0.65rem] font-medium leading-tight text-white/60">Matinée</span>
+                        <span dir="ltr" class="text-[0.8rem] font-semibold leading-tight tabular-nums text-white">09:00–12:30</span>
+                      </span>
+                      <span class="inline-flex flex-col items-start rounded-lg bg-amber-400/10 px-2.5 py-1 ring-1 ring-inset ring-amber-400/20">
+                        <span class="text-[0.65rem] font-medium leading-tight text-amber-200/80">Après-midi</span>
+                        <span dir="ltr" class="text-[0.8rem] font-semibold leading-tight tabular-nums text-amber-100">15:00–20:00</span>
+                      </span>
+                    </dd>
+                  </div>
+                  <div class="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <dt class="font-semibold text-white/90">Samedi</dt>
+                    <dd class="flex flex-wrap items-center gap-1.5">
+                      <span class="inline-flex flex-col items-start rounded-lg bg-white/[0.07] px-2.5 py-1">
+                        <span class="text-[0.65rem] font-medium leading-tight text-white/60">Journée continue</span>
+                        <span dir="ltr" class="text-[0.8rem] font-semibold leading-tight tabular-nums text-white">09:00–15:00</span>
+                      </span>
+                    </dd>
+                  </div>
+                  <div class="flex flex-col gap-2 py-3 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                    <dt class="font-semibold text-white/50">Dimanche</dt>
+                    <dd>
+                      <span class="inline-flex items-center gap-1.5 rounded-lg bg-closed-600/15 px-2.5 py-1 text-[0.8rem] font-semibold text-closed-200 ring-1 ring-inset ring-closed-600/25">
+                        <span aria-hidden="true" class="size-1.5 rounded-full bg-current"></span>
+                        Fermé
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+              </div>
               <div class="mt-5 flex flex-col gap-3 sm:flex-row">
-                <a href="https://maps.app.goo.gl/bjNWZtAfN96qjHrq6" target="_blank" rel="noopener" class="btn btn-solid">
+                <a href="https://maps.app.goo.gl/4VzARW35J95FRGcX8" target="_blank" rel="noopener" class="btn btn-solid">
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5"><path d="M12 21s-7-5.2-7-11a7 7 0 1 1 14 0c0 5.8-7 11-7 11Z" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
                   Itinéraire
                 </a>
@@ -1152,7 +1197,7 @@
 
             <div class="overflow-hidden rounded-xl border border-white/10">
               <iframe
-                src="https://www.google.com/maps?q=33.8458269,-6.9393279&amp;z=17&amp;hl=fr&amp;output=embed"
+                src="https://www.google.com/maps?cid=14707649648784196405&amp;z=17&amp;hl=fr&amp;output=embed"
                 title="Emplacement de l'auto-école Chouran — agence Nour 1, Tamesna"
                 width="600" height="340" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
                 class="block h-64 w-full border-0 sm:h-80"></iframe>
@@ -1180,6 +1225,7 @@
           <a href="#moniteur" class="inline-flex items-center py-1.5 hover:text-white">Le moniteur</a>
           <a href="#ecole" class="inline-flex items-center py-1.5 hover:text-white">L'auto-école</a>
           <a href="#videos" class="inline-flex items-center py-1.5 hover:text-white">Vidéos</a>
+          <a href="#perminou" class="inline-flex items-center py-1.5 hover:text-white">PERMINOU – NARSA</a>
           <a href="#permis" class="inline-flex items-center py-1.5 hover:text-white">Les permis</a>
           <a href="#methode" class="inline-flex items-center py-1.5 hover:text-white">Inscription</a>
           <a href="#contact" class="inline-flex items-center py-1.5 hover:text-white">Contact</a>
