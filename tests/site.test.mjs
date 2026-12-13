@@ -199,7 +199,7 @@ test("official resources: only verified NARSA destinations are published", () =>
   const official = [
     ["index.html", "https://www.narsa.ma/ar"],
     ["index.html", "https://www.narsa-securiteroutiere.ma/ar/"],
-    ["index.html", "https://khadamatnarsa.ma/ar/services/mutation-de-vehicules"],
+    ["index.html", "https://www.narsa-securiteroutiere.ma/fr/mutation-de-vehicules/"],
     ["fr/index.html", "https://www.narsa.ma/fr"],
     ["fr/index.html", "https://www.narsa-securiteroutiere.ma/fr/"],
     ["fr/index.html", "https://www.narsa-securiteroutiere.ma/fr/mutation-de-vehicules/"],
@@ -225,7 +225,7 @@ test("official resources: only verified NARSA destinations are published", () =>
     for (const href of hrefs) {
       const host = new URL(href).hostname;
       assert.ok(
-        ["www.narsa.ma", "www.narsa-securiteroutiere.ma", "khadamatnarsa.ma"].includes(host),
+        ["www.narsa.ma", "www.narsa-securiteroutiere.ma"].includes(host),
         `${file}: ${host} is not a verified official host`,
       );
       assert.ok(href.startsWith("https://"), `${file}: ${href} must not downgrade to http`);
