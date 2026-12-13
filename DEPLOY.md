@@ -39,11 +39,11 @@ The site answers immediately on `https://<site-name>.netlify.app`.
 | Fallback URL | <https://abderrahimchouran.netlify.app/> (same deploy, stays reachable) |
 | Custom domain | `abderrahimchouran.ma` (primary) + alias `www.abderrahimchouran.ma` → 301 to the apex |
 | First deploy | `6af79c3a5ff7e74ce880f00c` |
-| Latest deploy | `6afd59ab9d5a1f65aa6d7a09` (v3.5, 2026-11-18: every Google Maps destination now uses the owner-supplied share link `maps.app.goo.gl/bjNWZtAfN96qjHrq6`) |
-| Previous deploy | `6afc2141ec73d53828da6209` (v3.4: prefecture nomenclature + seven hours cards) · `6afabc46ae75cc030062d29c` (v3.3 Phase C content) · `6afabb1d4eaa32cc54ef8d37` (v3, before the `srcset` fix) · v2 was `6af96853ec70ff5fd7b07e02` |
+| Latest deploy | `6b1eee334fbd9a2ed414d20b` (v3.6, 2026-12-13: 512×512 PNG favicon declared on both pages with `sizes="512x512"` — `assets/img/logo-512.png`; earlier iterations the same day: `6b1eeaa04dfc03567b4ddba4`, `6b1ee9414fb4fd8a131c4189`) |
+| Previous deploy | `6afd59ab9d5a1f65aa6d7a09` (v3.5, 2026-11-18: every Google Maps destination now uses the owner-supplied share link `maps.app.goo.gl/bjNWZtAfN96qjHrq6`) · `6afc2141ec73d53828da6209` (v3.4: prefecture nomenclature + seven hours cards) · `6afabc46ae75cc030062d29c` (v3.3 Phase C content) · `6afabb1d4eaa32cc54ef8d37` (v3, before the `srcset` fix) · v2 was `6af96853ec70ff5fd7b07e02` |
 | Superseded preview | `6afc0c351adf879f775ae07d` (v3.3 Phase C: address/hours split, brand contact card, French video lessons) — its content shipped to production inside v3.4 |
 | Earlier preview | `6afac5df64f31efd5c4f6080` (v3.2: official CHOURAN mark, regenerated favicons). Superseded by the v3.3 preview above |
-| Live state | apex `200`, `/fr/` `200`, redirects one hop, TLS 1.3, 29/29 tests, W3C 0 errors |
+| Live state | apex `200`, `/fr/` `200`, redirects one hop, TLS 1.3, 37/37 tests, W3C 0 errors |
 | TLS | Let's Encrypt, `CN=abderrahimchouran.ma`, SAN `+ www`, valid 2026-11-13 → **2027-02-11**, TLS 1.3, auto-renewed by Netlify |
 | HTTPS | **Force HTTPS on** (`force_ssl: true`): `http://` answers `301` to `https://` on both hosts |
 
